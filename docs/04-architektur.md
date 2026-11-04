@@ -1,0 +1,88 @@
+# Architektur und Sicherheit
+
+[← Zur Übersicht](../DOCUMENTATION.md)
+
+## Architektur
+
+```mermaid
+flowchart TB
+    subgraph Browser["Browser"]
+        App["React-App<br/>(Vite, TypeScript, Tailwind)"]
+        Korb[("Warenkorb<br/>localStorage")]
+        App --- Korb
+    end
+
+    subgraph CF["Cloudflare Pages"]
+        Static["Statische Dateien<br/>HTML, JS, CSS"]
+    end
+
+    subgraph SB["Supabase"]
+        Auth["Auth<br/>Login, Registrierung"]
+        DB[("Postgres<br/>mit Row Level Security")]
+        Storage[("Storage<br/>Bilder")]
+        subgraph EF["Edge Functions"]
+            Sub["newsletter-subscribe"]
+            Conf["newsletter-confirm"]
+            Unsub["newsletter-unsubscribe"]
+            Send["newsletter-send<br/>(nur Admin)"]
+            Contact["contact-submit"]
+        end
+    end
+
+    Brevo["Brevo API<br/>E-Mail-Versand"]
+    GH["GitHub Actions<br/>Tests, Keep-Alive"]
+
+    Static -->|liefert aus| App
+    App -->|supabase-js| Auth
+    App -->|supabase-js| DB
+    App -->|Upload, Anzeige| Storage
+    App -->|fetch| EF
+    EF --> DB
+    Sub --> Brevo
+    Send --> Brevo
+    Contact --> Brevo
+    GH -->|Push auf main| CF
+    GH -->|alle 3 Tage| DB
+```
+
+**Grundprinzip:** Der Browser spricht direkt mit Supabase. Der öffentliche
+`anon`-Schlüssel darf im Browser stehen, weil Row Level Security auf dem Server
+festlegt, wer was lesen und schreiben darf. Alles, was einen **geheimen**
+Schlüssel braucht (Brevo), läuft in Edge Functions.
+
+**Kein eigener Node.js-Server (E22):** Supabase übernimmt die Aufgaben eines
+klassischen Backends. Server-Logik steckt in SQL (Row Level Security,
+`request_order`) und in Edge Functions. Node.js läuft nur lokal und in der CI
+als Werkzeug, nicht auf einem Server.
+
+### Tech-Stack
+
+| Bereich | Wahl |
+|---|---|
+| Frontend | React 19, Vite, TypeScript |
+| Routing | React Router |
+| Styling | Tailwind CSS |
+| Daten laden | supabase-js + TanStack Query |
+| Formulare | react-hook-form + Zod |
+| Blog-Inhalt | Markdown (react-markdown) |
+| Tests | Vitest + Testing Library |
+| Lint | oxlint |
+| CI | GitHub Actions (Lint, Tests, Build bei jedem Push) |
+
+## Rechte und Sicherheit
+
+| Tabelle | Gäste | Kunden | Admin |
+|---|---|---|---|
+| products, product_images, categories | lesen | lesen | alles |
+| donation_recipients | aktive lesen | aktive lesen | alles |
+| posts | veröffentlichte lesen | wie Gäste | alles |
+| profiles | – | eigenes lesen/ändern (ohne `role`) | alle lesen |
+| orders, order_items | – | eigene lesen; anlegen nur über `request_order` | alles |
+| subscribers, newsletters | – | – | lesen; schreiben nur über Edge Functions |
+| contact_messages | anlegen nur über Edge Function `contact-submit` | wie Gäste | lesen, Status ändern, löschen |
+| Storage `images` | lesen | lesen | hochladen, löschen |
+
+- **Protected Route** im Frontend: `/admin` ist nur mit Rolle `admin` sichtbar. Das ist Bedienkomfort, keine Sicherheit.
+- **Row Level Security** auf dem Server: Das ist die eigentliche Sicherheit. Auch wer die API direkt aufruft, kommt nicht an fremde Daten.
+- **Die Rolle `admin`** kann nur in der Datenbank vergeben werden, nicht über die App.
+- **Geheime Schlüssel** (Brevo, Service-Role-Key) liegen nur in den Edge-Function-Secrets, nie im Repository oder im Browser.
