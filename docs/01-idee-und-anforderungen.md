@@ -18,6 +18,11 @@ Im Blog stehen Geschichten zu einzelnen Stücken und Neuigkeiten. Der Newsletter
 informiert über neue Stücke. Über ein **Kontaktformular** kann man Fragen
 stellen oder Interesse an etwas melden, das (noch) nicht auf der Seite steht.
 
+Ist ein Stück reserviert, kann man sich auf die **Warteliste** setzen und wird
+automatisch informiert, wenn es wieder frei wird. Reservierte Stücke müssen
+innerhalb von **10 Tagen** abgeholt werden, sonst wird die Reservierung
+automatisch storniert.
+
 ## Anforderungen
 
 | Bereich | Anforderung aus der Aufgabe | Umsetzung |
@@ -27,6 +32,7 @@ stellen oder Interesse an etwas melden, das (noch) nicht auf der Seite steht.
 | Shop | Übersicht, Detailansicht, Warenkorb, Kauf-Button ohne Zahlung | Stücke, Korb im Browser, „Anfrage senden“ reserviert die Stücke |
 | User-Login | Registrieren und anmelden | Supabase Auth (E-Mail und Passwort) |
 | Newsletter-Formular | Valide Anmeldung | Zod-Validierung, Double-Opt-in |
+| Warteliste und Abholfrist | *Zusätzlich, Wunsch der Auftraggeberin* | Bei reservierten Stücken eintragen, automatische E-Mail bei Freigabe; Stornierung nach 10 Tagen ohne Abholung |
 | Kontaktformular | *Zusätzlich, Wunsch der Auftraggeberin* | Fragen und Interesse melden, auch ohne Login; Benachrichtigung per E-Mail, Verwaltung im Admin-Bereich |
 | `/admin` | Geschützt, Statistiken | Protected Route und Row Level Security, Kennzahlen-Übersicht |
 | CMS | Artikel erstellen und löschen, mit Bild-Upload | Blog-Verwaltung, Bilder in Supabase Storage |

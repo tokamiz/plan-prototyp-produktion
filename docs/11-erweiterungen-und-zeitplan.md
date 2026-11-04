@@ -92,8 +92,8 @@ gantt
     section Plan
     Recherche, Konzept, Doku          :done, 2026-11-04, 1d
     section Backend
-    Migrationen, RLS, Seed            :2026-11-05, 2d
-    Edge Functions Newsletter, Kontakt :2026-11-12, 1d
+    Migrationen, RLS, Seed, Warteliste :done, 2026-11-04, 2d
+    Edge Functions Newsletter, Kontakt, Postausgang :2026-11-12, 1d
     section Frontend öffentlich
     Layout, Landing Page, News        :2026-11-07, 2d
     Stücke, Detail, Korb, Anfrage     :2026-11-09, 2d

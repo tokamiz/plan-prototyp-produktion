@@ -15,6 +15,8 @@ erDiagram
     orders ||--|{ order_items : "besteht aus"
     donation_recipients ||--o{ orders : "erhält Spenden aus"
     products |o--o{ contact_messages : "Frage zu"
+    products ||--o{ waitlist_entries : "hat Warteliste"
+    profiles ||--o{ waitlist_entries : "wartet auf"
     profiles |o--o{ contact_messages : "schreibt (wenn eingeloggt)"
 
     profiles {
@@ -70,11 +72,15 @@ erDiagram
         text status "requested | confirmed | cancelled | completed"
         text message
         text contact_phone
+        timestamptz pickup_until "Abholfrist, Standard: Anfrage + 10 Tage"
+        text cancel_reason "customer | owner | expired"
         timestamptz created_at
     }
     order_items {
+        uuid id PK
         uuid order_id FK
-        uuid product_id FK
+        uuid product_id FK "leer, wenn das Stück gelöscht wurde"
+        text product_title "Titel zum Zeitpunkt der Anfrage"
         text offer_type "zum Zeitpunkt der Anfrage"
         int amount_cents "sale: Preis, donation: Wunschbetrag, gift: 0"
     }
@@ -117,12 +123,29 @@ erDiagram
         text status "new | answered | archived"
         timestamptz created_at
     }
+    waitlist_entries {
+        uuid id PK
+        uuid product_id FK
+        uuid user_id FK
+        timestamptz created_at
+    }
+    email_outbox {
+        uuid id PK
+        text kind "waitlist_available | waitlist_given | reservation_expired"
+        text recipient
+        jsonb payload
+        timestamptz created_at
+        timestamptz sent_at "leer = noch nicht verschickt"
+        int attempts
+        text last_error
+    }
 ```
 
 **Regeln in der Datenbank (`CHECK`-Constraints):**
 
 - `sale` braucht einen Preis > 0; `gift` hat keinen Preis; bei `donation` ist der Preis optional (Richtwert).
 - Eine Anfrage mit Spenden-Stücken braucht einen `donation_recipient_id`.
+- Pro Person und Stück gibt es höchstens einen Wartelisten-Eintrag (`unique`).
 - Alle Stücke einer Anfrage gehören demselben Besitzer (`orders.owner_id`). Liegen Stücke verschiedener Besitzer im Korb, legt `request_order` automatisch eine Anfrage pro Besitzer an. Im Abschlussprojekt gibt es nur einen Besitzer (die Admin), die Regel gilt aber schon.
 - Es gibt genau einen aktiven Empfänger mit `is_direct = true`.
 
@@ -132,9 +155,15 @@ erDiagram
 stateDiagram-v2
     [*] --> available : Admin legt Stück an
     available --> reserved : Anfrage gesendet
-    reserved --> available : Anfrage storniert
+    reserved --> available : Anfrage storniert oder Abholfrist abgelaufen
     reserved --> given : Übergabe erfolgt
     given --> [*]
+
+    note right of reserved
+        Warteliste möglich.
+        Beim Verlassen von „reserved“
+        bekommen alle Wartenden eine E-Mail.
+    end note
 ```
 
 ## Lebenszyklus einer Anfrage
@@ -146,6 +175,8 @@ stateDiagram-v2
     requested --> cancelled : Admin oder Kunde storniert
     confirmed --> completed : Übergabe erfolgt
     confirmed --> cancelled : Übergabe kommt nicht zustande
+    requested --> cancelled : Abholfrist abgelaufen (automatisch)
+    confirmed --> cancelled : Abholfrist abgelaufen (automatisch)
     completed --> [*]
     cancelled --> [*]
 ```

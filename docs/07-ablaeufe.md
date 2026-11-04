@@ -94,3 +94,41 @@ sequenceDiagram
 
 - Die Prüfung im Browser ist nur Komfort. Die Edge Function prüft alles noch einmal, weil man sie auch direkt aufrufen könnte.
 - Schlägt der Mailversand fehl, ist die Nachricht trotzdem gespeichert und im Admin-Bereich sichtbar.
+
+## Warteliste und Abholfrist
+
+```mermaid
+sequenceDiagram
+    actor W as Wartende Person
+    actor K as Kunde (hat reserviert)
+    participant A as React-App
+    participant DB as Postgres
+    participant C as pg_cron
+    participant O as outbox-send
+    participant M as Brevo (lokal: Mailpit)
+
+    K->>A: Anfrage senden
+    A->>DB: request_order → Stück reserved, Abholung bis +10 Tage
+    W->>A: Detailseite: „Mehr als 3 Personen warten darauf“
+    W->>A: „Benachrichtige mich“
+    A->>DB: rpc join_waitlist(stück)
+    Note over DB: Prüft: reserviert? nicht selbst reserviert?<br/>nicht schon eingetragen?
+
+    alt Kunde meldet sich nicht innerhalb von 10 Tagen
+        C->>DB: täglich 03:15 Uhr: expire_reservations()
+        DB->>DB: Anfrage → cancelled (expired), Stück → available
+        DB->>DB: Postausgang: „Reservierung abgelaufen“ an Kunde
+    else Kunde oder Admin storniert
+        A->>DB: Anfrage → cancelled, Stück → available
+    end
+    DB->>DB: Trigger: Postausgang „wieder frei“ an alle Wartenden,<br/>Warteliste leeren
+    C->>O: alle 5 Minuten
+    O->>DB: unversendete Mails holen
+    O->>M: verschicken
+    O->>DB: sent_at setzen (bei Fehler: attempts + 1, später erneut)
+    M-->>W: „Das Stück ist wieder frei“
+    W->>A: Schnell anfragen – wer zuerst kommt, bekommt es
+```
+
+- Kann jemand nicht rechtzeitig abholen, meldet er sich bei der Admin (Kontaktformular, E-Mail oder Telefon). Die Admin verlängert die Frist im Admin-Bereich.
+- Alle E-Mails, die die Datenbank auslöst, laufen über den Postausgang `email_outbox` (E33).

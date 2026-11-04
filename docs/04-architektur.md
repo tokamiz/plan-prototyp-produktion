@@ -20,12 +20,14 @@ flowchart TB
         Auth["Auth<br/>Login, Registrierung"]
         DB[("Postgres<br/>mit Row Level Security")]
         Storage[("Storage<br/>Bilder")]
+        Cron["pg_cron<br/>Zeitgesteuerte Aufgaben"]
         subgraph EF["Edge Functions"]
             Sub["newsletter-subscribe"]
             Conf["newsletter-confirm"]
             Unsub["newsletter-unsubscribe"]
             Send["newsletter-send<br/>(nur Admin)"]
             Contact["contact-submit"]
+            Outbox["outbox-send<br/>(Postausgang)"]
         end
     end
 
@@ -41,6 +43,9 @@ flowchart TB
     Sub --> Brevo
     Send --> Brevo
     Contact --> Brevo
+    Outbox --> Brevo
+    Cron -->|täglich| DB
+    Cron -->|alle 5 Min| Outbox
     GH -->|Push auf main| CF
     GH -->|alle 3 Tage| DB
 ```
@@ -77,9 +82,11 @@ als Werkzeug, nicht auf einem Server.
 | donation_recipients | aktive lesen | aktive lesen | alles |
 | posts | veröffentlichte lesen | wie Gäste | alles |
 | profiles | – | eigenes lesen/ändern (ohne `role`) | alle lesen |
-| orders, order_items | – | eigene lesen; anlegen nur über `request_order` | alles |
+| orders, order_items | – | eigene lesen; anlegen nur über `request_order`; eigene offene Anfrage stornieren | alles; Status ändern, Abholfrist verlängern |
 | subscribers, newsletters | – | – | lesen; schreiben nur über Edge Functions |
 | contact_messages | anlegen nur über Edge Function `contact-submit` | wie Gäste | lesen, Status ändern, löschen |
+| waitlist_entries | – | eigene lesen und löschen; eintragen nur über `join_waitlist` | alles lesen und löschen |
+| email_outbox | – | – | lesen; schreiben nur Trigger und Edge Function |
 | Storage `images` | lesen | lesen | hochladen, löschen |
 
 - **Protected Route** im Frontend: `/admin` ist nur mit Rolle `admin` sichtbar. Das ist Bedienkomfort, keine Sicherheit.
