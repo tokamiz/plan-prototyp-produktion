@@ -104,6 +104,8 @@ erDiagram
         uuid unsubscribe_token
         timestamptz created_at
         timestamptz confirmed_at
+        timestamptz unsubscribed_at
+        timestamptz confirm_sent_at "keine Mail-Flut bei erneuter Anmeldung"
     }
     newsletters {
         uuid id PK
@@ -139,6 +141,7 @@ erDiagram
         timestamptz sent_at "leer = noch nicht verschickt"
         int attempts
         text last_error
+        timestamptz claimed_at "Schutz gegen doppelten Versand"
     }
 ```
 

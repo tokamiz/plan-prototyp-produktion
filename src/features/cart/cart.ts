@@ -16,6 +16,8 @@ const STORAGE_KEY = 'flohmarkt.cart.v1'
 
 export function createCartStore(storage: Pick<Storage, 'getItem' | 'setItem'> | null) {
   let items: CartItem[] = read()
+  /** Wie viele Stücke zuletzt automatisch entfernt wurden, weil es sie nicht mehr gibt */
+  let pruned = 0
   const listeners = new Set<() => void>()
 
   function read(): CartItem[] {
@@ -54,6 +56,23 @@ export function createCartStore(storage: Pick<Storage, 'getItem' | 'setItem'> | 
     clear() {
       write([])
     },
+    /**
+     * Entfernt Stücke, die es nicht mehr gibt (gelöscht).
+     * checkedIds: die IDs, nach denen gefragt wurde; foundIds: die davon gefundenen.
+     * Stücke, die erst nach der Abfrage in den Korb kamen, bleiben unberührt.
+     */
+    prune(checkedIds: string[], foundIds: string[]) {
+      const gone = checkedIds.filter((id) => !foundIds.includes(id) && items.some((i) => i.productId === id))
+      if (gone.length === 0) return
+      pruned += gone.length
+      write(items.filter((i) => !gone.includes(i.productId)))
+    },
+    getPruned: () => pruned,
+    dismissPruned() {
+      if (pruned === 0) return
+      pruned = 0
+      listeners.forEach((listener) => listener())
+    },
     /** Änderungen aus anderen Tabs übernehmen */
     reload() {
       items = read()
@@ -84,4 +103,9 @@ if (typeof window !== 'undefined') {
 
 export function useCart(): CartItem[] {
   return useSyncExternalStore(cart.subscribe, cart.getItems, cart.getItems)
+}
+
+/** Anzahl der zuletzt automatisch entfernten Stücke (für einen Hinweis im Korb) */
+export function useCartPruned(): number {
+  return useSyncExternalStore(cart.subscribe, cart.getPruned, cart.getPruned)
 }

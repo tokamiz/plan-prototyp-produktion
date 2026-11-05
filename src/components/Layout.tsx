@@ -9,6 +9,7 @@ const NAV = [
   { to: '/stuecke', label: 'Stücke' },
   { to: '/news', label: 'News' },
   { to: '/ueber-uns', label: 'Über uns' },
+  { to: '/kontakt', label: 'Kontakt' },
 ]
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -30,7 +31,7 @@ export function Layout() {
   const accountLink = loading ? null : { to: user ? '/konto' : '/login', label: user ? 'Mein Konto' : 'Anmelden' }
 
   const cartLink = (
-    <NavLink to="/korb" onClick={closeMenu} className={navClass} aria-label={`Korb, ${cartItems.length} Stücke`}>
+    <NavLink to="/korb" onClick={closeMenu} className={navClass} aria-label={`Korb, ${cartItems.length === 1 ? '1 Stück' : `${cartItems.length} Stücke`}`}>
       Korb
       {cartItems.length > 0 && (
         <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs text-white">{cartItems.length}</span>
@@ -58,10 +59,14 @@ export function Layout() {
               </NavLink>
             ))}
             {cartLink}
-            {accountLink && (
-              <NavLink to={accountLink.to} className={navClass}>
+            {/* Platz immer reservieren (gleich breit für „Anmelden“ und „Mein Konto“),
+                damit die anderen Punkte beim Laden nicht nachrutschen */}
+            {accountLink ? (
+              <NavLink to={accountLink.to} className={(state) => `${navClass(state)} min-w-28 text-center`}>
                 {accountLink.label}
               </NavLink>
+            ) : (
+              <span aria-hidden="true" className="min-w-28" />
             )}
           </nav>
 

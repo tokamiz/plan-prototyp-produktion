@@ -46,8 +46,9 @@ Supabase-CLI läuft über `npx` und muss nicht installiert werden.
 |---|---|
 | `npm run dev` | Website lokal starten (http://localhost:5173) |
 | `npm run db:start` / `npm run db:stop` | Supabase lokal starten/stoppen (Docker muss laufen) |
-| `npm run db:reset` | Datenbank neu aufbauen und Beispieldaten laden |
-| `npm run db:test` | Datenbank-Tests (`supabase/tests/database`) |
+| `npm run db:reset` | Datenbank neu aufbauen und Beispieldaten laden. **Löscht alle lokalen Daten**, auch selbst angelegte Konten |
+| `npm run db:test` | Datenbank-Tests ausführen (`supabase/tests/database`). Sie laufen in einer Transaktion und ändern nichts, erwarten aber den Stand der Beispieldaten |
+| `npm run db:test:clean` | **Löscht alle lokalen Daten** (auch selbst angelegte Konten), lädt die Beispieldaten neu und testet |
 | `npm run db:types` | TypeScript-Typen aus der Datenbank erzeugen (nach jeder Migration) |
 | `npm test` | Frontend-Tests (Vitest) |
 | `npm run lint` | Code-Prüfung (oxlint) |
@@ -67,3 +68,52 @@ Supabase-CLI läuft über `npx` und muss nicht installiert werden.
 | Kunde | `kunde@flohmarkt.local` | `flohmarkt-kunde` |
 
 Die Test-Konten entstehen aus `supabase/seed.sql` und gibt es nur lokal.
+
+## Edge Functions lokal
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env   # einmalig
+npx supabase functions serve                                 # startet alle Funktionen
+```
+
+Ohne `BREVO_API_KEY` landen alle Mails in Mailpit. Der zeitgesteuerte Versand
+(pg_cron → outbox-send) funktioniert lokal ebenfalls; Adresse und Geheimnis
+setzt `seed.sql` im Vault.
+
+## Checkliste für die Veröffentlichung
+
+**1. Brevo** (kostenlos, ohne Kreditkarte)
+- Konto anlegen, Absenderadresse bzw. Domain bestätigen (SPF/DKIM-Einträge bei der Domain eintragen, sonst landen Mails im Spam)
+- API-Schlüssel erzeugen (für die Edge Functions)
+- SMTP-Zugangsdaten notieren (für Supabase Auth)
+
+**2. Supabase** (Free, Region EU)
+```bash
+npx supabase login
+npx supabase link --project-ref <projekt-ref>
+npx supabase db push                      # alle Migrationen inkl. Spenden-Empfänger
+npx supabase config push                  # Auth-Einstellungen und deutsche Mail-Vorlagen
+npx supabase functions deploy             # alle Edge Functions
+npx supabase secrets set \
+  SITE_URL=https://freundlicher-flohmarkt.de \
+  MAIL_FROM_NAME="Ein freundlicher Flohmarkt" \
+  MAIL_FROM_EMAIL=post@freundlicher-flohmarkt.de \
+  BREVO_API_KEY=<schlüssel> \
+  OUTBOX_SECRET=<langer-zufallswert>
+```
+- Im Dashboard unter *Authentication → URL Configuration*: Site URL und Redirect URLs auf die echte Domain setzen
+- Unter *Authentication → SMTP Settings*: Brevo-SMTP eintragen (E52)
+- Im SQL-Editor einmalig die Werte für den zeitgesteuerten Versand im Vault speichern:
+```sql
+select vault.create_secret('https://<projekt-ref>.supabase.co', 'project_url');
+select vault.create_secret('<derselbe-langer-zufallswert>', 'outbox_secret');
+```
+- Admin-Konto: auf der Website registrieren, dann im SQL-Editor
+  `update profiles set role = 'admin' where id = (select id from auth.users where email = '<adresse>');`
+
+**3. Cloudflare Pages**
+- Repository verbinden, Build-Befehl `npm run build`, Ausgabeordner `dist`
+- Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` aus dem Supabase-Dashboard
+- Eigene Domain verbinden
+
+**4. Prüfen:** registrieren (Mail kommt an?), Anfrage senden, Newsletter anmelden, Kontaktformular.

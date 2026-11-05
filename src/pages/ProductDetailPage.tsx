@@ -70,6 +70,11 @@ export function ProductDetailPage() {
           <div className="mt-8">
             <ProductAction productId={p.id} status={p.status} />
           </div>
+          <p className="mt-4 text-sm">
+            <Link to={`/kontakt?stueck=${p.slug}`} className="text-accent underline-offset-2 hover:underline">
+              Frage zu diesem Stück?
+            </Link>
+          </p>
 
           {p.description && (
             <section className="mt-10">

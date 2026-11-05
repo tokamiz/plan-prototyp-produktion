@@ -64,3 +64,24 @@ describe('Warenkorb', () => {
     expect(listener).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Aufräumen gelöschter Stücke', () => {
+  it('entfernt nur Stücke, die es nicht mehr gibt, und zählt sie', () => {
+    const store = createCartStore(memoryStorage())
+    store.add('a')
+    store.add('weg')
+    store.prune(['a', 'weg'], ['a'])
+    expect(store.getItems()).toEqual([{ productId: 'a' }])
+    expect(store.getPruned()).toBe(1)
+    store.dismissPruned()
+    expect(store.getPruned()).toBe(0)
+  })
+
+  it('lässt Stücke in Ruhe, die erst nach der Abfrage in den Korb kamen', () => {
+    const store = createCartStore(memoryStorage())
+    store.add('a')
+    store.add('neu')
+    store.prune(['a'], ['a'])
+    expect(store.getItems()).toHaveLength(2)
+  })
+})

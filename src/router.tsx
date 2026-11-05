@@ -21,6 +21,15 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('./pages/ProductDetailPage')).ProductDetailPage }),
       },
       { path: '/ueber-uns', lazy: async () => ({ Component: (await import('./pages/AboutPage')).AboutPage }) },
+      { path: '/kontakt', lazy: async () => ({ Component: (await import('./pages/ContactPage')).ContactPage }) },
+      {
+        path: '/newsletter/bestaetigen',
+        lazy: async () => ({ Component: (await import('./pages/NewsletterPages')).NewsletterConfirmPage }),
+      },
+      {
+        path: '/newsletter/abmelden',
+        lazy: async () => ({ Component: (await import('./pages/NewsletterPages')).NewsletterUnsubscribePage }),
+      },
       { path: '/korb', lazy: async () => ({ Component: (await import('./pages/CartPage')).CartPage }) },
       { path: '/login', lazy: async () => ({ Component: (await import('./pages/AuthPages')).LoginPage }) },
       { path: '/registrieren', lazy: async () => ({ Component: (await import('./pages/AuthPages')).RegisterPage }) },

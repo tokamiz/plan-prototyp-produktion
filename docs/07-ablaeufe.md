@@ -48,15 +48,17 @@ sequenceDiagram
     participant DB as Postgres
     participant M as Brevo (lokal: Mailpit)
 
-    B->>A: E-Mail eintragen
-    A->>A: Validierung (Zod)
+    B->>A: E-Mail eintragen (Startseite)
+    A->>A: Prüfung im Browser, verstecktes Feld gegen Bots
     A->>F: newsletter-subscribe
-    F->>DB: subscriber anlegen (pending)
-    F->>M: Bestätigungsmail mit Link
-    F-->>A: „Bitte E-Mail bestätigen“
-    B->>F: Klick auf Link (newsletter-confirm)
+    F->>DB: subscriber anlegen oder erneuern (pending, neuer Token)
+    F->>DB: Postausgang: newsletter_confirm
+    F->>M: sofort verschicken
+    F-->>A: immer „Bitte E-Mail bestätigen“ (verrät nicht, wer schon angemeldet ist)
+    B->>A: Klick auf Link → /newsletter/bestaetigen?token=…
+    A->>F: newsletter-confirm
     F->>DB: status → confirmed, confirmed_at
-    F-->>B: Weiterleitung /newsletter/bestaetigt
+    A-->>B: „Deine Anmeldung ist bestätigt“
 ```
 
 ## Newsletter versenden
@@ -73,11 +75,11 @@ sequenceDiagram
     A->>F: Senden (mit Login-Token)
     F->>DB: Ist Aufrufer Admin?
     F->>DB: alle confirmed subscribers
-    loop pro Abonnent, max. 300/Tag
-        F->>M: Mail mit persönlichem Abmelde-Link
-    end
     F->>DB: newsletters-Eintrag (recipient_count)
-    F-->>A: „An N Abonnenten gesendet“
+    F->>DB: Postausgang: eine Mail pro Abonnent (persönlicher Abmeldelink)
+    F->>M: die ersten 50 sofort
+    F-->>A: „An N Abonnenten“
+    Note over DB,M: Rest alle 5 Minuten über outbox-send,<br/>höchstens 300 Mails pro Tag (Brevo Free),<br/>Bestätigungen und Anfragen haben Vorrang
 ```
 
 ## Kontaktformular
@@ -96,7 +98,8 @@ sequenceDiagram
     A->>F: Name, E-Mail, Betreff, Nachricht, ggf. Stück
     F->>F: Erneute Prüfung, max. 5 Nachrichten pro Stunde
     F->>DB: contact_messages anlegen (status new)
-    F->>M: Benachrichtigung an Admin, Reply-To = Besucher
+    F->>DB: Postausgang: contact_message an Besitzer des Stücks bzw. Admin
+    F->>M: sofort verschicken, Reply-To = Besucher
     F-->>A: „Danke, wir melden uns“
     M-->>Ad: E-Mail „Neue Nachricht“
     Ad->>A: /admin/nachrichten
@@ -105,7 +108,8 @@ sequenceDiagram
 ```
 
 - Die Prüfung im Browser ist nur Komfort. Die Edge Function prüft alles noch einmal, weil man sie auch direkt aufrufen könnte.
-- Schlägt der Mailversand fehl, ist die Nachricht trotzdem gespeichert und im Admin-Bereich sichtbar.
+- Schlägt der Mailversand fehl, ist die Nachricht trotzdem gespeichert und im Admin-Bereich sichtbar; die Mail wird später erneut versucht.
+- Bots bekommen bei verstecktem Feld oder zu schnellem Absenden ebenfalls „Danke“, damit sie nichts lernen – gespeichert wird nichts.
 
 ## Warteliste und Abholfrist
 
@@ -144,3 +148,26 @@ sequenceDiagram
 
 - Kann jemand nicht rechtzeitig abholen, meldet er sich bei der Admin (Kontaktformular, E-Mail oder Telefon). Die Admin verlängert die Frist im Admin-Bereich.
 - Alle E-Mails, die die Datenbank auslöst, laufen über den Postausgang `email_outbox` (E33).
+
+## Mailversand über den Postausgang
+
+Alle E-Mails der Website laufen über die Tabelle `email_outbox` (E33, E47).
+
+```mermaid
+flowchart LR
+    T["Datenbank-Trigger<br/>(Anfrage, Warteliste, Frist)"] --> O[("email_outbox")]
+    EF["Edge Functions<br/>(Newsletter, Kontakt)"] --> O
+    EF -->|"Sofortversand<br/>der eigenen Mails"| S
+    C["pg_cron<br/>alle 5 Minuten"] -->|"pg_net: HTTP mit<br/>OUTBOX_SECRET"| S["outbox-send"]
+    S -->|"claim_outbox:<br/>Tageslimit, Vorrang,<br/>kein Doppelversand"| O
+    S --> V["Vorlage füllen<br/>(_shared/templates.ts)"]
+    V --> B["Brevo<br/>(lokal: Mailpit)"]
+```
+
+| Schutz | Wie |
+|---|---|
+| Kein doppelter Versand | `claim_outbox` übernimmt Mails mit `for update skip locked` und merkt sich `claimed_at` |
+| Tageslimit (Brevo Free: 300) | `claim_outbox` zählt die heute verschickten Mails; der Rest wartet bis morgen |
+| Wichtiges zuerst | Newsletter werden nach allen anderen Mails verschickt |
+| Fehler | `last_error` wird gespeichert, bis zu 5 Versuche; im Admin-Bereich sichtbar |
+| Unbefugter Aufruf von outbox-send | Nur mit dem Geheimnis `OUTBOX_SECRET` (liegt auch im Vault für pg_cron) |

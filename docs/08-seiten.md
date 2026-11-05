@@ -41,13 +41,13 @@ flowchart LR
     Dash --> AStuecke & ABlog & AAnfragen & ASpenden & ANews & ANachr
 ```
 
-**Navigation:** Stücke, News, Über uns, Korb (mit Anzahl), Anmelden bzw. Mein Konto. Auf schmalen Bildschirmen (unter 768 px) klappt das Menü auf; der Korb bleibt immer sichtbar.
+**Navigation:** Stücke, News, Über uns, Kontakt, Korb (mit Anzahl), Anmelden bzw. Mein Konto. Auf schmalen Bildschirmen (unter 768 px) klappt das Menü auf; der Korb bleibt immer sichtbar.
 
 **Öffentlich**
 
 | Seite | Inhalt |
 |---|---|
-| `/` | Hero, „So funktioniert's“ (Kaufen, Spenden, Verschenken), Über uns, neueste Stücke, News-Feed, Newsletter-Formular |
+| `/` | Hero, „So funktioniert's“ (Kaufen, Spenden, Verschenken), neueste Stücke, Über uns (Kurzfassung), News-Feed, Newsletter-Anmeldung |
 | `/stuecke` | Übersicht mit Suche, Filter und Sortierung (siehe unten) |
 | `/stuecke/:slug` | Bildergalerie, Zustand, Alter, Geschichte, Angebotsart, „In den Korb“, „Frage zu diesem Stück“. Bei reservierten Stücken: grobe Angabe zur Warteliste und „Benachrichtige mich, wenn es wieder frei wird“ |
 | `/korb` | Stücke, Wunschbeträge für Spenden, Empfänger-Auswahl, Nachricht, Hinweis zur Abholfrist von 10 Tagen, „Anfrage senden“ |
@@ -58,7 +58,7 @@ flowchart LR
 | `/passwort-vergessen`, `/passwort-neu` | Link zum Zurücksetzen per E-Mail, dann neues Passwort festlegen |
 | `/konto` | Eigene Anfragen mit Status und „Abholung bis …“, offene Anfragen stornieren, bei Spenden der Link zum Empfänger; eigene Wartelisten-Einträge mit „Austragen“ |
 | `/kontakt` | Kontaktformular: Name, E-Mail, Betreff, Nachricht. Kommt man von einem Stück, ist es vorausgewählt. Eingeloggte Nutzer finden Name und E-Mail schon ausgefüllt |
-| `/newsletter/bestaetigt`, `/newsletter/abgemeldet` | Rückmeldungen |
+| `/newsletter/bestaetigen?token=…`, `/newsletter/abmelden?token=…` | Ziel der Links aus den E-Mails; bestätigen bzw. abmelden und Ergebnis anzeigen |
 | `/impressum`, `/datenschutz` | Pflichtseiten |
 
 ### Übersicht `/stuecke`: Suche, Filter, Sortierung

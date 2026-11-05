@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { buttonClass } from '../components/classes'
 import { FormError, Notice, TextAreaField, TextField } from '../components/form'
 import { ButtonLink, Container, EmptyState, ErrorMessage, OfferBadge, PageTitle, Spinner, StatusBadge } from '../components/ui'
 import { site } from '../content/site'
 import { useAuth, loginLink } from '../features/auth/useAuth'
-import { cart, useCart, type CartItem } from '../features/cart/cart'
+import { cart, useCart, useCartPruned, type CartItem } from '../features/cart/cart'
 import { GIFT_LIMIT, PICKUP_DAYS, checkRequest } from '../features/cart/request'
 import { donationRecipientsQuery, requestOrder } from '../features/orders/api'
 import { productsByIdsQuery, type CartProduct } from '../features/products/api'
@@ -20,13 +20,34 @@ import { centsToInput, parseEuro } from '../lib/money'
  */
 export function CartPage() {
   const items = useCart()
+  const pruned = useCartPruned()
   const ids = items.map((i) => i.productId)
   const products = useQuery({ ...productsByIdsQuery(ids), enabled: ids.length > 0 })
+
+  // Stücke, die es nicht mehr gibt (gelöscht), automatisch aus dem Korb nehmen.
+  // Der Korb liegt außerhalb von React (localStorage), daher ist ein Effekt hier richtig.
+  const idsKey = ids.join(',')
+  useEffect(() => {
+    // Nur mit einer Antwort für genau diese IDs (bei geänderten IDs ist data bis zur neuen Antwort leer)
+    if (products.isSuccess) cart.prune(idsKey.split(','), products.data.map((p) => p.id))
+  }, [products.isSuccess, products.data, idsKey])
+  // Hinweis beim Verlassen der Seite zurücksetzen
+  useEffect(() => () => cart.dismissPruned(), [])
 
   return (
     <Container className="max-w-3xl">
       <title>{`Korb · ${site.name}`}</title>
       <PageTitle>Dein Korb</PageTitle>
+
+      {pruned > 0 && (
+        <div className="mb-6">
+          <Notice tone="warning">
+            {pruned === 1
+              ? 'Ein Stück aus deinem Korb gibt es nicht mehr. Wir haben es entfernt.'
+              : `${pruned} Stücke aus deinem Korb gibt es nicht mehr. Wir haben sie entfernt.`}
+          </Notice>
+        </div>
+      )}
 
       {ids.length === 0 ? (
         <EmptyState title="Dein Korb ist leer">
@@ -58,7 +79,6 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
   const ordered = items
     .map((item) => ({ item, product: products.find((p) => p.id === item.productId) }))
     .filter((row): row is { item: CartItem; product: CartProduct } => row.product !== undefined)
-  const missing = items.filter((i) => !products.some((p) => p.id === i.productId))
 
   const check = checkRequest(items, products)
   const saleTotal = ordered
@@ -107,15 +127,6 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
-      {missing.length > 0 && (
-        <Notice tone="warning">
-          {missing.length === 1 ? 'Ein Stück gibt es' : `${missing.length} Stücke gibt es`} nicht mehr.{' '}
-          <button type="button" className="font-medium underline" onClick={() => missing.forEach((i) => cart.remove(i.productId))}>
-            Entfernen
-          </button>
-        </Notice>
-      )}
-
       <ul className="divide-y divide-line rounded-xl border border-line bg-card">
         {ordered.map(({ item, product }) => (
           <CartRow

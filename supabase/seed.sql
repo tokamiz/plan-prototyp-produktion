@@ -53,8 +53,9 @@ insert into public.categories (slug, name, sort_order) values
 -- -----------------------------------------------------------------------------
 -- Stücke (alle drei Angebotsarten)
 -- -----------------------------------------------------------------------------
-insert into public.products (owner_id, category_id, title, slug, description, story, condition, era, offer_type, price_cents)
-select '11111111-1111-1111-1111-111111111111', c.id, v.title, v.slug, v.description, v.story,
+-- Feste IDs (aus dem Slug berechnet): Ein Korb im Browser bleibt auch nach `db:reset` gültig
+insert into public.products (id, owner_id, category_id, title, slug, description, story, condition, era, offer_type, price_cents)
+select md5('product:' || v.slug)::uuid, '11111111-1111-1111-1111-111111111111', c.id, v.title, v.slug, v.description, v.story,
        v.condition::public.product_condition, v.era, v.offer_type::public.offer_type, v.price_cents
 from (values
   ('geschirr', 'Kaffeeservice mit Goldrand, 12 Teile', 'kaffeeservice-goldrand',
@@ -118,3 +119,10 @@ insert into public.subscribers (email, status, confirmed_at) values
 insert into public.contact_messages (name, email, subject, message) values
   ('Max Beispiel', 'max@example.com', 'Habt ihr auch Gläser?',
    'Hallo, ich suche alte Weingläser. Habt ihr so etwas noch, das nicht auf der Seite steht?');
+
+-- -----------------------------------------------------------------------------
+-- Lokaler Mailversand: Adresse und Geheimnis für den Aufruf von outbox-send
+-- (online setzt man diese Werte einmalig im SQL-Editor, siehe docs/09-…)
+-- -----------------------------------------------------------------------------
+select vault.create_secret('http://supabase_kong_freundlicher-flohmarkt:8000', 'project_url');
+select vault.create_secret('local-outbox-secret', 'outbox_secret');

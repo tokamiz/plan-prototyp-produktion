@@ -39,13 +39,10 @@ flowchart TB
     App -->|supabase-js| DB
     App -->|Upload, Anzeige| Storage
     App -->|fetch| EF
-    EF --> DB
-    Sub --> Brevo
-    Send --> Brevo
-    Contact --> Brevo
+    EF -->|"schreiben in<br/>email_outbox"| DB
     Outbox --> Brevo
-    Cron -->|täglich| DB
-    Cron -->|alle 5 Min| Outbox
+    Cron -->|"täglich: Fristen"| DB
+    Cron -->|"alle 5 Min (pg_net)"| Outbox
     GH -->|Push auf main| CF
     GH -->|alle 3 Tage| DB
 ```

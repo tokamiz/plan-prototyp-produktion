@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ButtonLink, Container, ErrorMessage, OfferBadge, Spinner } from '../components/ui'
 import { site } from '../content/site'
+import { NewsletterForm } from '../features/newsletter/NewsletterForm'
 import { postsQuery } from '../features/posts/api'
 import { PostList } from '../features/posts/PostList'
 import { productsQuery } from '../features/products/api'
@@ -17,6 +18,7 @@ export function HomePage() {
       <LatestProducts />
       <About />
       <LatestNews />
+      <Newsletter />
     </>
   )
 }
@@ -113,6 +115,24 @@ function About() {
         <Link to="/ueber-uns" className="mt-4 inline-block text-sm font-medium text-accent hover:underline">
           Mehr über uns →
         </Link>
+      </section>
+    </Container>
+  )
+}
+
+function Newsletter() {
+  return (
+    <Container className="mt-20">
+      <section aria-labelledby="newsletter" className="rounded-3xl bg-gift-soft/60 px-6 py-12 sm:px-12">
+        <h2 id="newsletter" className="text-3xl font-semibold">
+          Nichts verpassen
+        </h2>
+        <p className="mt-2 max-w-2xl text-ink/80">
+          Wir schreiben dir, wenn neue Stücke dazukommen – ohne Werbung, nur ab und zu.
+        </p>
+        <div className="mt-6 max-w-xl">
+          <NewsletterForm />
+        </div>
       </section>
     </Container>
   )

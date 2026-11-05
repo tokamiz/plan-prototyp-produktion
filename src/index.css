@@ -24,8 +24,32 @@
   --color-gift-soft: #e0efe4;
 }
 
+/* Platz für die Scrollleiste immer freihalten: Sonst ist die Seite ohne Scrollleiste
+   (kurze Seiten wie Datenschutz) breiter, und Kopfzeile und Inhalt springen beim Seitenwechsel. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   @apply bg-paper font-sans text-ink antialiased;
+}
+
+/* Hand-Zeiger für alles Anklickbare (Tailwind 4 setzt bei Buttons standardmäßig den Pfeil) */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  label:has(> input[type='checkbox']:not(:disabled)),
+  label:has(> input[type='radio']:not(:disabled)),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 h1,

@@ -26,6 +26,13 @@ const DB_MESSAGES: Record<string, string> = {
   own_reservation: 'Du hast dieses Stück selbst reserviert.',
   already_on_waitlist: 'Du stehst bereits auf der Warteliste.',
   invalid_status_transition: 'Dieser Statuswechsel ist nicht möglich.',
+  // Edge Functions (supabase/functions)
+  invalid_email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+  invalid_input: 'Bitte fülle alle Pflichtfelder aus.',
+  invalid_token: 'Dieser Link ist ungültig oder wurde schon verwendet.',
+  rate_limited: 'Du hast gerade schon mehrere Nachrichten geschickt. Bitte versuche es in einer Stunde noch einmal.',
+  forbidden: 'Dafür fehlen dir die Rechte.',
+  no_subscribers: 'Es gibt noch keine bestätigten Abonnenten.',
 }
 
 const FALLBACK = 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.'

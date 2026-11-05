@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"email_outbox": {
                   Row: {
-                    "attempts": number,"created_at": string,"id": string,"kind": Database["public"]['Enums']["email_kind"],"last_error": string | null,"payload": NonNullable<Json>,"recipient": string,"sent_at": string | null
+                    "attempts": number,"claimed_at": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["email_kind"],"last_error": string | null,"payload": NonNullable<Json>,"recipient": string,"sent_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["email_kind"],"last_error"?: string | null,"payload"?: NonNullable<Json>,"recipient": string,"sent_at"?: string | null
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["email_kind"],"last_error"?: string | null,"payload"?: NonNullable<Json>,"recipient": string,"sent_at"?: string | null
                   }
                   Update: {
-                    "attempts"?: number,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["email_kind"],"last_error"?: string | null,"payload"?: NonNullable<Json>,"recipient"?: string,"sent_at"?: string | null
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["email_kind"],"last_error"?: string | null,"payload"?: NonNullable<Json>,"recipient"?: string,"sent_at"?: string | null
                   }
                   Relationships: [
                     
@@ -251,14 +251,14 @@ isOneToOne: false
                   ]
                 },"subscribers": {
                   Row: {
-                    "confirm_token": string,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"status": Database["public"]['Enums']["subscriber_status"],"unsubscribe_token": string,"unsubscribed_at": string | null
+                    "confirm_sent_at": string | null,"confirm_token": string,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"status": Database["public"]['Enums']["subscriber_status"],"unsubscribe_token": string,"unsubscribed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "confirm_token"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"status"?: Database["public"]['Enums']["subscriber_status"],"unsubscribe_token"?: string,"unsubscribed_at"?: string | null
+                    "confirm_sent_at"?: string | null,"confirm_token"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"status"?: Database["public"]['Enums']["subscriber_status"],"unsubscribe_token"?: string,"unsubscribed_at"?: string | null
                   }
                   Update: {
-                    "confirm_token"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"status"?: Database["public"]['Enums']["subscriber_status"],"unsubscribe_token"?: string,"unsubscribed_at"?: string | null
+                    "confirm_sent_at"?: string | null,"confirm_token"?: string,"confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"status"?: Database["public"]['Enums']["subscriber_status"],"unsubscribe_token"?: string,"unsubscribed_at"?: string | null
                   }
                   Relationships: [
                     
@@ -295,7 +295,28 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "expire_reservations":
+            "claim_outbox":
+{ Args: { "p_daily_limit": number,"p_ids"?: (string)[],"p_limit": number }; Returns: {
+              "attempts": number,
+"claimed_at": string | null,
+"created_at": string,
+"id": string,
+"kind": Database["public"]['Enums']["email_kind"],
+"last_error": string | null,
+"payload": NonNullable<Json>,
+"recipient": string,
+"sent_at": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "email_outbox"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"contact_recipient":
+{ Args: { "p_product_id"?: string }; Returns: string
+                           },
+"expire_reservations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "gift_limit":
@@ -307,11 +328,17 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_product_id": string }; Returns: undefined
                            },
+"order_mail_data":
+{ Args: { "p_order_id": string }; Returns: Json
+                           },
 "pickup_days":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "request_order":
 { Args: { "p_contact_phone"?: string,"p_donation_recipient_id"?: string,"p_items": Json,"p_message"?: string }; Returns: string[]
+                           },
+"trigger_outbox_send":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "waitlist_level":
 { Args: { "p_product_id": string }; Returns: string
@@ -321,7 +348,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "email_kind": "waitlist_available"|"waitlist_given"|"reservation_expired"|"order_requested_owner"|"order_received_customer"|"order_confirmed_customer"|"order_cancelled_customer","message_status": "new"|"answered"|"archived","offer_type": "sale"|"donation"|"gift","order_status": "requested"|"confirmed"|"cancelled"|"completed","product_condition": "wie_neu"|"gut"|"gebraucht"|"mit_maengeln","product_status": "available"|"reserved"|"given","subscriber_status": "pending"|"confirmed"|"unsubscribed","user_role": "customer"|"owner"|"admin"
+            "email_kind": "waitlist_available"|"waitlist_given"|"reservation_expired"|"order_requested_owner"|"order_received_customer"|"order_confirmed_customer"|"order_cancelled_customer"|"newsletter_confirm"|"newsletter"|"contact_message","message_status": "new"|"answered"|"archived","offer_type": "sale"|"donation"|"gift","order_status": "requested"|"confirmed"|"cancelled"|"completed","product_condition": "wie_neu"|"gut"|"gebraucht"|"mit_maengeln","product_status": "available"|"reserved"|"given","subscriber_status": "pending"|"confirmed"|"unsubscribed","user_role": "customer"|"owner"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -441,7 +468,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "email_kind": ["waitlist_available", "waitlist_given", "reservation_expired", "order_requested_owner", "order_received_customer", "order_confirmed_customer", "order_cancelled_customer"],"message_status": ["new", "answered", "archived"],"offer_type": ["sale", "donation", "gift"],"order_status": ["requested", "confirmed", "cancelled", "completed"],"product_condition": ["wie_neu", "gut", "gebraucht", "mit_maengeln"],"product_status": ["available", "reserved", "given"],"subscriber_status": ["pending", "confirmed", "unsubscribed"],"user_role": ["customer", "owner", "admin"]
+            "email_kind": ["waitlist_available", "waitlist_given", "reservation_expired", "order_requested_owner", "order_received_customer", "order_confirmed_customer", "order_cancelled_customer", "newsletter_confirm", "newsletter", "contact_message"],"message_status": ["new", "answered", "archived"],"offer_type": ["sale", "donation", "gift"],"order_status": ["requested", "confirmed", "cancelled", "completed"],"product_condition": ["wie_neu", "gut", "gebraucht", "mit_maengeln"],"product_status": ["available", "reserved", "given"],"subscriber_status": ["pending", "confirmed", "unsubscribed"],"user_role": ["customer", "owner", "admin"]
           }
         }
 } as const
