@@ -41,7 +41,7 @@ flowchart LR
 | Seite | Inhalt |
 |---|---|
 | `/` | Hero, „So funktioniert's“ (Kaufen, Spenden, Verschenken), Über uns, neueste Stücke, News-Feed, Newsletter-Formular |
-| `/stuecke` | Übersicht mit Filter nach Kategorie, Angebotsart und Status |
+| `/stuecke` | Übersicht mit Suche, Filter und Sortierung (siehe unten) |
 | `/stuecke/:slug` | Bildergalerie, Zustand, Alter, Geschichte, Angebotsart, „In den Korb“, „Frage zu diesem Stück“. Bei reservierten Stücken: grobe Angabe zur Warteliste und „Benachrichtige mich, wenn es wieder frei wird“ |
 | `/korb` | Stücke, Wunschbeträge für Spenden, Empfänger-Auswahl, Nachricht, Hinweis zur Abholfrist von 10 Tagen, „Anfrage senden“ |
 | `/news`, `/news/:slug` | Blog |
@@ -50,6 +50,32 @@ flowchart LR
 | `/kontakt` | Kontaktformular: Name, E-Mail, Betreff, Nachricht. Kommt man von einem Stück, ist es vorausgewählt. Eingeloggte Nutzer finden Name und E-Mail schon ausgefüllt |
 | `/newsletter/bestaetigt`, `/newsletter/abgemeldet` | Rückmeldungen |
 | `/impressum`, `/datenschutz` | Pflichtseiten |
+
+### Übersicht `/stuecke`: Suche, Filter, Sortierung
+
+| Bedienelement | Möglichkeiten | Standard |
+|---|---|---|
+| **Suche** | Freitext in Titel und Beschreibung, Groß-/Kleinschreibung egal | leer |
+| **Kategorie** | alle Kategorien aus der Datenbank | alle |
+| **Angebotsart** | Verkauf, Gegen Spende, Geschenk | alle |
+| **Status** | verfügbar, reserviert; „Bereits vergeben anzeigen“ blendet vergebene Stücke ein | verfügbar und reserviert |
+| **Sortierung** | Neueste zuerst, Preis aufsteigend, Preis absteigend, Name A–Z | Neueste zuerst |
+
+- **Preis-Sortierung:** Geschenke zählen als 0 €, Spenden-Stücke mit ihrem Richtwert, ohne Richtwert ebenfalls 0 €. Die Datenbank berechnet dafür automatisch die Spalte `sort_price_cents`.
+- **Name A–Z** sortiert nach deutschen Regeln: „Äpfelschale“ steht bei A, nicht hinter Z.
+- **Teilbare Links:** Alle Einstellungen stehen in der Adresszeile. Man kann eine Auswahl als Link verschicken, und beim Zurück-Navigieren bleibt sie erhalten:
+
+```
+/stuecke?suche=tasse&kategorie=geschirr&art=geschenk&vergeben=ja&sortierung=preis-auf
+```
+
+| Parameter | Werte |
+|---|---|
+| `suche` | Freitext |
+| `kategorie` | Slug der Kategorie, z. B. `buecher` |
+| `art` | `verkauf`, `spende`, `geschenk` |
+| `vergeben` | `ja` = vergebene Stücke einblenden |
+| `sortierung` | `neueste` (Standard), `preis-auf`, `preis-ab`, `name` |
 
 **Admin**
 

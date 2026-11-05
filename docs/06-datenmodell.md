@@ -43,6 +43,7 @@ erDiagram
         text era "z. B. ca. 1950er"
         text offer_type "sale | donation | gift"
         int price_cents "sale: Pflicht, donation: Richtwert, gift: leer"
+        int sort_price_cents "berechnet, nur zum Sortieren"
         text status "available | reserved | given"
         timestamptz created_at
         timestamptz updated_at
