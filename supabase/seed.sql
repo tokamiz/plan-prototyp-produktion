@@ -47,18 +47,8 @@ insert into public.categories (slug, name, sort_order) values
   ('sonstiges',  'Sonstiges',           90);
 
 -- -----------------------------------------------------------------------------
--- Spenden-Empfänger (Organisationen sind Platzhalter und werden ersetzt)
+-- Spenden-Empfänger: kommen aus der Migration 20261105150000_donation_recipients.sql
 -- -----------------------------------------------------------------------------
-insert into public.donation_recipients (name, description, donation_url, is_direct, sort_order) values
-  ('Direkt an uns',
-   'Für alle, die uns einen Gefallen tun möchten. Bezahlt wird bei der Übergabe.',
-   null, true, 0),
-  ('Beispiel-Organisation Tierschutz',
-   'Platzhalter – bitte im Admin-Bereich durch eine echte Organisation ersetzen.',
-   'https://example.org/spenden-tierschutz', false, 10),
-  ('Beispiel-Organisation Leseförderung',
-   'Platzhalter – bitte im Admin-Bereich durch eine echte Organisation ersetzen.',
-   'https://example.org/spenden-lesen', false, 20);
 
 -- -----------------------------------------------------------------------------
 -- Stücke (alle drei Angebotsarten)

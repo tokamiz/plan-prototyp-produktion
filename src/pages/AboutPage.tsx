@@ -43,9 +43,10 @@ export function AboutPage() {
 
 function Organisations() {
   const recipients = useQuery(donationRecipientsQuery())
-  const organisations = recipients.data?.filter((r) => !r.is_direct) ?? []
+  // Alle Empfänger: „Direkt an uns“ (Besitzer) und die ausgewählten Organisationen
+  const all = recipients.data ?? []
 
-  if (recipients.isSuccess && organisations.length === 0) return null
+  if (recipients.isSuccess && all.length === 0) return null
 
   return (
     <section aria-labelledby="spenden" className="mt-12">
@@ -63,13 +64,16 @@ function Organisations() {
           <ErrorMessage error={recipients.error} retry={() => recipients.refetch()} />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
-            {organisations.map((org) => (
-              <li key={org.id} className="rounded-xl border border-line bg-card p-5">
+            {all.map((org) => (
+              <li
+                key={org.id}
+                className={`rounded-xl border p-5 ${org.is_direct ? 'border-accent/40 bg-sale-soft/40' : 'border-line bg-card'}`}
+              >
                 <p className="font-medium">{org.name}</p>
                 {org.description && <p className="mt-1 text-sm text-muted">{org.description}</p>}
                 {org.donation_url && (
                   <a href={org.donation_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-accent underline">
-                    Zur Website
+                    Zur Spendenseite
                   </a>
                 )}
               </li>

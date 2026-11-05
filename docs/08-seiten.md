@@ -52,7 +52,7 @@ flowchart LR
 | `/stuecke/:slug` | Bildergalerie, Zustand, Alter, Geschichte, Angebotsart, „In den Korb“, „Frage zu diesem Stück“. Bei reservierten Stücken: grobe Angabe zur Warteliste und „Benachrichtige mich, wenn es wieder frei wird“ |
 | `/korb` | Stücke, Wunschbeträge für Spenden, Empfänger-Auswahl, Nachricht, Hinweis zur Abholfrist von 10 Tagen, „Anfrage senden“ |
 | `/news`, `/news/:slug` | Blog |
-| `/ueber-uns` | Wer hinter dem Flohmarkt steht, „So funktioniert's“, die Organisationen für Spenden (aus der Datenbank). Eigener Menüpunkt; die Startseite zeigt eine Kurzfassung mit Link |
+| `/ueber-uns` | Wer hinter dem Flohmarkt steht, „So funktioniert's“, alle Spenden-Empfänger aus der Datenbank („Direkt an uns“ und die Organisationen). Eigener Menüpunkt; die Startseite zeigt eine Kurzfassung mit Link |
 | `/login` | Anmelden mit E-Mail und Passwort; danach zurück zur vorherigen Seite (`?weiter=/korb`) |
 | `/registrieren` | Name, E-Mail, Passwort (mind. 8 Zeichen); Bestätigung per E-Mail-Link |
 | `/passwort-vergessen`, `/passwort-neu` | Link zum Zurücksetzen per E-Mail, dann neues Passwort festlegen |

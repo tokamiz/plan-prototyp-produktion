@@ -22,6 +22,21 @@ Die Admin pflegt eine Liste von **Spenden-Empfängern**:
 - **Ausgewählte Organisationen**, jeweils mit Name, kurzer Beschreibung, Logo (optional) und Link zur Spendenseite der Organisation
 - **„Direkt an uns“**: für alle, die die Organisationen nicht unterstützen möchten oder der Familie einen Gefallen tun wollen. Der Text ist frei wählbar.
 
+**Aktuelle Spenden-Empfänger** (Start-Einstellung per Migration
+`20261105150000_donation_recipients.sql`, danach im Admin-Bereich änderbar):
+
+| Empfänger | Spendenseite |
+|---|---|
+| Direkt an uns | – (Bezahlung bei der Übergabe) |
+| Igelhilfe Radebeul e. V. | <https://igelhilfe-radebeul.de/Spenden/> |
+| Caritas im Bistum Osnabrück | <https://www.caritas-os.de/spenden/> |
+| Ärzte ohne Grenzen | <https://www.aerzte-ohne-grenzen.de/online-spenden> |
+
+Die Links wurden am 05.11.2026 geprüft. Bei der Caritas führen die direkten
+„Jetzt spenden“-Formulare ins Leere (Fehler 410), deshalb verweisen wir auf die
+allgemeine Spendenseite mit Spendenkonto. Spendenlinks sollten gelegentlich
+geprüft werden.
+
 Enthält der Korb Spenden-Stücke, wählt man beim Absenden **einen Empfänger für
 die ganze Anfrage** und trägt pro Stück einen Wunschbetrag ein.
 
