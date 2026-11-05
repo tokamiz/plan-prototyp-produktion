@@ -41,7 +41,7 @@ flowchart LR
     Dash --> AStuecke & ABlog & AAnfragen & ASpenden & ANews & ANachr
 ```
 
-**Navigation:** Stücke, News, Über uns, Kontakt, Korb (mit Anzahl), Anmelden bzw. Mein Konto. Auf schmalen Bildschirmen (unter 768 px) klappt das Menü auf; der Korb bleibt immer sichtbar.
+**Navigation:** (für Admins: Verwaltung), Stücke, News, Über uns, Kontakt, Korb (mit Anzahl), Anmelden bzw. ein Kreis mit den Initialen (führt zu „Mein Konto“). Auf schmalen Bildschirmen (unter 768 px) klappt das Menü auf; der Korb bleibt immer sichtbar.
 
 **Öffentlich**
 

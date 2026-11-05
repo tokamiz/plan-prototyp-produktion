@@ -39,6 +39,8 @@ export function LoginPage() {
   const navigate = useNavigate()
   const target = safeRedirect(params.get('weiter'))
   const [serverError, setServerError] = useState<string | null>(null)
+  // Adresse, die noch nicht bestätigt ist → Knopf „Bestätigungsmail erneut senden“
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
   const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
 
   if (loading) return <Container><Spinner /></Container>
@@ -46,8 +48,12 @@ export function LoginPage() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setServerError(null)
+    setUnconfirmed(null)
     const { error } = await supabase.auth.signInWithPassword(values)
-    if (error) return setServerError(errorMessage(error))
+    if (error) {
+      if (error.code === 'email_not_confirmed') setUnconfirmed(values.email)
+      return setServerError(errorMessage(error))
+    }
     navigate(target, { replace: true })
   })
 
@@ -57,6 +63,7 @@ export function LoginPage() {
         <TextField label="E-Mail-Adresse" type="email" autoComplete="email" {...form.register('email')} error={form.formState.errors.email} />
         <TextField label="Passwort" type="password" autoComplete="current-password" {...form.register('password')} error={form.formState.errors.password} />
         <FormError>{serverError}</FormError>
+        {unconfirmed && <ResendConfirmation email={unconfirmed} target={target} />}
         <button type="submit" disabled={form.formState.isSubmitting} className={`${buttonClass()} w-full`}>
           {form.formState.isSubmitting ? 'Wird angemeldet …' : 'Anmelden'}
         </button>
@@ -99,6 +106,10 @@ export function RegisterPage() {
           Konto zu bestätigen. Danach kannst du dich anmelden.
         </Notice>
         <p className="mt-4 text-sm text-muted">Keine E-Mail bekommen? Schau bitte auch im Spam-Ordner nach.</p>
+        <div className="mt-2">
+          <ResendConfirmation email={sentTo} target={target} />
+        </div>
+        {import.meta.env.DEV && <LocalMailHint />}
       </AuthCard>
     )
   }
@@ -149,6 +160,55 @@ export function RegisterPage() {
   )
 }
 
+/** Bestätigungsmail erneut anfordern (z. B. im Spam verschwunden oder abgelaufen) */
+function ResendConfirmation({ email, target }: { email: string; target: string }) {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [error, setError] = useState<string | null>(null)
+
+  if (state === 'sent') {
+    return <p className="text-sm text-gift">✓ Wir haben dir die Bestätigungsmail noch einmal geschickt.</p>
+  }
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        disabled={state === 'sending'}
+        onClick={async () => {
+          setState('sending')
+          const { error: resendError } = await supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: { emailRedirectTo: `${window.location.origin}${target}` },
+          })
+          if (resendError) {
+            setError(errorMessage(resendError))
+            setState('error')
+          } else {
+            setState('sent')
+          }
+        }}
+        className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+      >
+        {state === 'sending' ? 'Wird gesendet …' : 'Bestätigungsmail erneut senden'}
+      </button>
+      {error && <FormError>{error}</FormError>}
+    </div>
+  )
+}
+
+/** Nur in der lokalen Entwicklung sichtbar: dort landen alle Mails im Test-Postfach Mailpit */
+function LocalMailHint() {
+  return (
+    <p className="mt-4 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-3 text-sm">
+      <strong>Lokale Entwicklung:</strong> Es werden keine echten E-Mails verschickt. Die Mail liegt im Test-Postfach{' '}
+      <a href="http://127.0.0.1:54324" target="_blank" rel="noreferrer" className="underline">
+        Mailpit
+      </a>
+      .
+    </p>
+  )
+}
+
 // ---------------------------------------------------------------- Passwort vergessen
 
 export function ForgotPasswordPage() {
@@ -168,9 +228,12 @@ export function ForgotPasswordPage() {
   return (
     <AuthCard title="Passwort vergessen" lead="Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.">
       {sent ? (
-        <Notice tone="success">
-          Falls es ein Konto mit dieser Adresse gibt, ist die E-Mail unterwegs. Bitte schau in dein Postfach.
-        </Notice>
+        <>
+          <Notice tone="success">
+            Falls es ein Konto mit dieser Adresse gibt, ist die E-Mail unterwegs. Bitte schau in dein Postfach.
+          </Notice>
+          {import.meta.env.DEV && <LocalMailHint />}
+        </>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <TextField label="E-Mail-Adresse" type="email" autoComplete="email" {...form.register('email')} error={form.formState.errors.email} />

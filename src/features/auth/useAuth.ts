@@ -16,6 +16,19 @@ export function safeRedirect(target: string | null, fallback = '/konto'): string
   return target
 }
 
+/**
+ * Gibt es im Browser eine gespeicherte Anmeldung? Wird sofort beim Laden gelesen
+ * (ohne auf Supabase zu warten), damit die Kopfzeile gleich den richtigen Platz
+ * reserviert: Initialen-Kreis oder „Anmelden“.
+ */
+export function hasStoredSession(): boolean {
+  try {
+    return Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.endsWith('-auth-token'))
+  } catch {
+    return false
+  }
+}
+
 /** Link zur Login-Seite, der danach wieder hierher zurückführt */
 export function loginLink(currentPath: string): string {
   return `/login?weiter=${encodeURIComponent(currentPath)}`

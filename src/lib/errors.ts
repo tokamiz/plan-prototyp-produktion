@@ -9,7 +9,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   user_already_exists: 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.',
   weak_password: 'Dieses Passwort ist zu schwach. Bitte wähle ein längeres.',
   same_password: 'Das neue Passwort muss sich vom alten unterscheiden.',
-  over_email_send_rate_limit: 'Es wurden gerade zu viele E-Mails verschickt. Bitte versuche es in ein paar Minuten noch einmal.',
+  over_email_send_rate_limit: 'Aus Sicherheitsgründen geht das nur einmal pro Minute. Bitte warte kurz und versuche es dann noch einmal.',
   over_request_rate_limit: 'Zu viele Versuche. Bitte warte einen Moment.',
   signup_disabled: 'Neue Registrierungen sind gerade nicht möglich.',
 }

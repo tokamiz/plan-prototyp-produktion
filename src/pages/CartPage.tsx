@@ -7,6 +7,7 @@ import { ButtonLink, Container, EmptyState, ErrorMessage, OfferBadge, PageTitle,
 import { site } from '../content/site'
 import { useAuth, loginLink } from '../features/auth/useAuth'
 import { cart, useCart, useCartPruned, type CartItem } from '../features/cart/cart'
+import { requestDraft, useRequestDraft } from '../features/cart/draft'
 import { GIFT_LIMIT, PICKUP_DAYS, checkRequest } from '../features/cart/request'
 import { donationRecipientsQuery, requestOrder } from '../features/orders/api'
 import { productsByIdsQuery, type CartProduct } from '../features/products/api'
@@ -70,9 +71,11 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
   const queryClient = useQueryClient()
   const recipients = useQuery(donationRecipientsQuery())
 
-  const [recipientId, setRecipientId] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
-  const [phone, setPhone] = useState('')
+  // Auswahl, Nachricht und Telefon überstehen Login und Seitenwechsel (im Browser gespeichert)
+  const draft = useRequestDraft()
+  const { message, phone } = draft
+  // Nur gültig, wenn der gespeicherte Empfänger noch aktiv ist
+  const recipientId = recipients.data?.some((r) => r.id === draft.recipientId) ? draft.recipientId : null
   const [showErrors, setShowErrors] = useState(false)
 
   // Reihenfolge wie im Korb; gelöschte Stücke fallen weg
@@ -89,6 +92,7 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
     mutationFn: requestOrder,
     onSuccess: (orderIds) => {
       cart.clear()
+      requestDraft.clear()
       queryClient.invalidateQueries({ queryKey: ['products'] })
       queryClient.invalidateQueries({ queryKey: ['product'] })
       queryClient.invalidateQueries({ queryKey: ['me'] })
@@ -178,7 +182,7 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
                     name="recipient"
                     value={r.id}
                     checked={recipientId === r.id}
-                    onChange={() => setRecipientId(r.id)}
+                    onChange={() => requestDraft.update({ recipientId: r.id })}
                     className="mt-1 accent-accent"
                   />
                   <span>
@@ -212,7 +216,7 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
             hint="Zum Beispiel, wann du gut abholen kannst."
             maxLength={2000}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => requestDraft.update({ message: e.target.value })}
           />
           <TextField
             label="Telefon (optional)"
@@ -221,7 +225,7 @@ function Cart({ items, products }: { items: CartItem[]; products: CartProduct[] 
             hint="Falls wir dich lieber anrufen sollen."
             maxLength={40}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => requestDraft.update({ phone: e.target.value })}
           />
         </section>
       ) : null}

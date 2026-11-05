@@ -62,6 +62,12 @@ Supabase-CLI läuft über `npx` und muss nicht installiert werden.
 | Supabase Studio (Daten ansehen) | http://127.0.0.1:54323 |
 | Mailpit (alle E-Mails, z. B. Bestätigungslinks) | http://127.0.0.1:54324 |
 
+> **Wichtig:** Lokal werden **keine echten E-Mails** verschickt – auch nicht an echte Adressen.
+> Alle Mails (Registrierung, Passwort, Newsletter, Anfragen) liegen in Mailpit.
+> Wer sich lokal mit der eigenen Adresse registriert, findet den Bestätigungslink dort.
+> Mailpit speichert nur im Arbeitsspeicher: Nach `npm run db:stop`/`db:start` ist das Postfach leer.
+> Dann beim Anmelden „Bestätigungsmail erneut senden“ nutzen.
+
 | Rolle | E-Mail | Passwort |
 |---|---|---|
 | Admin | `admin@flohmarkt.local` | `flohmarkt-admin` |

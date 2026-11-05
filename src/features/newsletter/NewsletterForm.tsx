@@ -22,6 +22,15 @@ export function NewsletterForm() {
       <Notice tone="success">
         Fast geschafft! Wir haben dir eine E-Mail geschickt. Bitte klicke auf den Link darin, um die Anmeldung zu
         bestätigen.
+        {import.meta.env.DEV && (
+          <span className="mt-2 block text-ink">
+            Lokal: Die Mail liegt in{' '}
+            <a href="http://127.0.0.1:54324" target="_blank" rel="noreferrer" className="underline">
+              Mailpit
+            </a>
+            .
+          </span>
+        )}
       </Notice>
     )
   }
