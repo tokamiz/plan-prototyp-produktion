@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { site } from '../content/site'
 import { hasStoredSession, useAuth } from '../features/auth/useAuth'
-import { initials } from '../lib/initials'
 import { useCart } from '../features/cart/cart'
+import { AccountMenu } from './AccountMenu'
 import { Container } from './ui'
 
 const NAV = [
@@ -25,32 +25,13 @@ function mobileNavClass({ isActive }: { isActive: boolean }) {
 
 export function Layout() {
   const cartItems = useCart()
-  const { user, profile, loading, isAdmin } = useAuth()
+  const { user, loading, isAdmin } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
   // Beim ersten Laden: angemeldet? → Platz für den Kreis, sonst für „Anmelden“ reservieren
   const [expectSignedIn] = useState(hasStoredSession)
 
   const accountLink = loading ? null : { to: user ? '/konto' : '/login', label: user ? 'Mein Konto' : 'Anmelden' }
-  const userInitials = initials(profile?.display_name, user?.email)
-  const accountTitle = profile?.display_name ? `Mein Konto (${profile.display_name})` : 'Mein Konto'
-
-  const avatar = (
-    <NavLink
-      to="/konto"
-      onClick={closeMenu}
-      aria-label={accountTitle}
-      title={accountTitle}
-      className={({ isActive }) =>
-        `flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white transition-shadow hover:bg-accent-dark ${
-          isActive ? 'ring-2 ring-accent ring-offset-2 ring-offset-paper' : ''
-        }`
-      }
-    >
-      <span aria-hidden="true">{userInitials}</span>
-    </NavLink>
-  )
-
   const cartLink = (
     <NavLink to="/korb" onClick={closeMenu} className={navClass} aria-label={`Korb, ${cartItems.length === 1 ? '1 Stück' : `${cartItems.length} Stücke`}`}>
       Korb
@@ -90,7 +71,9 @@ export function Layout() {
             {loading ? (
               <span aria-hidden="true" className={expectSignedIn ? 'ml-2 size-9' : 'min-w-28'} />
             ) : user ? (
-              <span className="ml-2">{avatar}</span>
+              <span className="ml-2">
+                <AccountMenu />
+              </span>
             ) : (
               <NavLink to="/login" className={(state) => `${navClass(state)} min-w-28 text-center`}>
                 Anmelden
@@ -101,7 +84,7 @@ export function Layout() {
           {/* Schmale Bildschirme: Korb immer sichtbar, Rest im aufklappbaren Menü */}
           <div className="flex items-center gap-1 md:hidden">
             {cartLink}
-            {user && !loading && avatar}
+            {user && !loading && <AccountMenu onNavigate={closeMenu} />}
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
