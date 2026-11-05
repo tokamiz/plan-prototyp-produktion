@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { site } from '../content/site'
 import { useAuth } from '../features/auth/useAuth'
@@ -7,17 +8,35 @@ import { Container } from './ui'
 const NAV = [
   { to: '/stuecke', label: 'Stücke' },
   { to: '/news', label: 'News' },
+  { to: '/ueber-uns', label: 'Über uns' },
 ]
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return `rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+  return `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
     isActive ? 'bg-sale-soft text-accent' : 'text-ink hover:text-accent'
   }`
+}
+
+function mobileNavClass({ isActive }: { isActive: boolean }) {
+  return `block rounded-lg px-3 py-3 text-base font-medium ${isActive ? 'bg-sale-soft text-accent' : 'text-ink'}`
 }
 
 export function Layout() {
   const cartItems = useCart()
   const { user, loading } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+
+  const accountLink = loading ? null : { to: user ? '/konto' : '/login', label: user ? 'Mein Konto' : 'Anmelden' }
+
+  const cartLink = (
+    <NavLink to="/korb" onClick={closeMenu} className={navClass} aria-label={`Korb, ${cartItems.length} Stücke`}>
+      Korb
+      {cartItems.length > 0 && (
+        <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs text-white">{cartItems.length}</span>
+      )}
+    </NavLink>
+  )
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -26,31 +45,60 @@ export function Layout() {
       </a>
 
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
-        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-          <Link to="/" className="font-display text-xl font-semibold text-ink hover:text-accent">
+        <Container className="flex items-center justify-between gap-4 py-3">
+          <Link to="/" onClick={closeMenu} className="font-display text-xl font-semibold text-ink hover:text-accent">
             {site.name}
           </Link>
-          <nav aria-label="Hauptnavigation" className="flex items-center gap-1">
+
+          {/* Breite Bildschirme: alle Punkte nebeneinander */}
+          <nav aria-label="Hauptnavigation" className="hidden items-center gap-1 md:flex">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
                 {item.label}
               </NavLink>
             ))}
-            <NavLink to="/korb" className={navClass} aria-label={`Korb, ${cartItems.length} Stücke`}>
-              Korb
-              {cartItems.length > 0 && (
-                <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs text-white">
-                  {cartItems.length}
-                </span>
-              )}
-            </NavLink>
-            {!loading && (
-              <NavLink to={user ? '/konto' : '/login'} className={navClass}>
-                {user ? 'Mein Konto' : 'Anmelden'}
+            {cartLink}
+            {accountLink && (
+              <NavLink to={accountLink.to} className={navClass}>
+                {accountLink.label}
               </NavLink>
             )}
           </nav>
+
+          {/* Schmale Bildschirme: Korb immer sichtbar, Rest im aufklappbaren Menü */}
+          <div className="flex items-center gap-1 md:hidden">
+            {cartLink}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="rounded-full p-2 text-ink hover:text-accent"
+            >
+              <span className="sr-only">{menuOpen ? 'Menü schließen' : 'Menü öffnen'}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
         </Container>
+
+        {menuOpen && (
+          <nav id="mobile-menu" aria-label="Hauptnavigation" className="border-t border-line md:hidden">
+            <Container className="space-y-1 py-3">
+              {NAV.map((item) => (
+                <NavLink key={item.to} to={item.to} onClick={closeMenu} className={mobileNavClass}>
+                  {item.label}
+                </NavLink>
+              ))}
+              {accountLink && (
+                <NavLink to={accountLink.to} onClick={closeMenu} className={mobileNavClass}>
+                  {accountLink.label}
+                </NavLink>
+              )}
+            </Container>
+          </nav>
+        )}
       </header>
 
       <main id="inhalt" className="flex-1 py-10">

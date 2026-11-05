@@ -9,3 +9,7 @@ export function buttonClass(variant: 'primary' | 'secondary' = 'primary') {
 
 export const inputClass =
   'w-full rounded-lg border border-line bg-card px-3 py-2 focus:border-accent focus:outline-none aria-[invalid=true]:border-red-500'
+
+/** Gleiches Aussehen für Suchfeld und Auswahlfelder (gleiche Höhe, gleicher Rahmen) */
+export const fieldClass =
+  'h-11 w-full rounded-lg border border-line bg-card px-3 text-sm text-ink focus:border-accent focus:outline-none'

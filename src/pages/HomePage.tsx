@@ -109,11 +109,10 @@ function About() {
         <h2 id="ueber-uns" className="text-3xl font-semibold">
           {site.about.title}
         </h2>
-        <div className="mt-4 max-w-3xl space-y-4 text-lg text-ink/85">
-          {site.about.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        <p className="mt-4 max-w-3xl text-lg text-ink/85">{site.about.paragraphs[0]}</p>
+        <Link to="/ueber-uns" className="mt-4 inline-block text-sm font-medium text-accent hover:underline">
+          Mehr über uns →
+        </Link>
       </section>
     </Container>
   )
