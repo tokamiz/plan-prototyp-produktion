@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { site } from '../content/site'
+import { useAuth } from '../features/auth/useAuth'
 import { useCart } from '../features/cart/cart'
 import { Container } from './ui'
 
@@ -16,6 +17,7 @@ function navClass({ isActive }: { isActive: boolean }) {
 
 export function Layout() {
   const cartItems = useCart()
+  const { user, loading } = useAuth()
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -42,6 +44,11 @@ export function Layout() {
                 </span>
               )}
             </NavLink>
+            {!loading && (
+              <NavLink to={user ? '/konto' : '/login'} className={navClass}>
+                {user ? 'Mein Konto' : 'Anmelden'}
+              </NavLink>
+            )}
           </nav>
         </Container>
       </header>

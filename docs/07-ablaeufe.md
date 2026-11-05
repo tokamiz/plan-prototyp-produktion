@@ -18,13 +18,25 @@ sequenceDiagram
     A->>DB: rpc request_order(items, empfänger, nachricht)
     Note over DB: Eine Transaktion:<br/>1. Stücke noch available?<br/>2. Geschenk-Grenze eingehalten?<br/>3. Empfänger gesetzt bei Spenden?<br/>4. Stücke → reserved<br/>5. pro Besitzer eine Anfrage anlegen<br/>(orders + order_items)
     alt alles in Ordnung
-        DB-->>A: Anfrage-ID
-        A-->>K: Bestätigung, Korb wird geleert
+        DB->>DB: Trigger: Postausgang<br/>„Neue Anfrage“ an Besitzer,<br/>„Anfrage erhalten“ an Kunde
+        DB-->>A: Anfrage-IDs (eine pro Besitzer)
+        A-->>K: /konto mit Bestätigung, Korb wird geleert
     else Stück schon vergeben
-        DB-->>A: Fehler mit betroffenem Stück
-        A-->>K: Hinweis, Stück wird aus dem Korb entfernt
+        DB-->>A: Fehler product_unavailable mit betroffenen Stücken
+        A-->>K: Betroffene Stücke werden im Korb markiert
     end
 ```
+
+**E-Mails rund um eine Anfrage** (alle über den Postausgang, E33/E39):
+
+| Ereignis | Empfänger | E-Mail |
+|---|---|---|
+| Anfrage gesendet | Besitzer (im Abschlussprojekt: Admin) | „Neue Anfrage“ mit Stücken, Nachricht und Kontaktdaten |
+| Anfrage gesendet | Kunde | „Anfrage erhalten“ mit Abholfrist und Spenden-Empfänger |
+| Admin bestätigt | Kunde | „Anfrage bestätigt“, bei Organisationen mit Link zur Spendenseite |
+| Admin storniert | Kunde | „Anfrage storniert“ |
+| Kunde storniert selbst | – | keine Mail (er weiß es ja) |
+| Abholfrist abgelaufen | Kunde | „Reservierung abgelaufen“ (siehe unten) |
 
 ## Newsletter-Anmeldung (Double-Opt-in)
 

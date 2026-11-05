@@ -48,3 +48,10 @@ export function offerPriceText(offerType: OfferType, priceCents: number | null):
       return 'Zu verschenken'
   }
 }
+
+export const ORDER_STATUS_LABELS: Record<'requested' | 'confirmed' | 'cancelled' | 'completed', string> = {
+  requested: 'Angefragt',
+  confirmed: 'Bestätigt',
+  cancelled: 'Storniert',
+  completed: 'Abgeholt',
+}

@@ -11,6 +11,7 @@
 | **Geschenk** | „Zu verschenken“ | Kostenlos | „Haben möchten“ |
 
 - Alle drei Arten landen im selben Korb und werden mit **einer** Anfrage abgeschickt.
+- Bei Spenden-Stücken ist der Wunschbetrag mit dem Richtwert vorbelegt und kann geändert werden (E41).
 - Die Übersicht lässt sich nach Angebotsart filtern, z. B. „Nur Geschenke anzeigen“.
 - Pro Person sind höchstens **3 offene Geschenk-Anfragen** gleichzeitig möglich (E14).
 

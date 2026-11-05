@@ -321,7 +321,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "email_kind": "waitlist_available"|"waitlist_given"|"reservation_expired","message_status": "new"|"answered"|"archived","offer_type": "sale"|"donation"|"gift","order_status": "requested"|"confirmed"|"cancelled"|"completed","product_condition": "wie_neu"|"gut"|"gebraucht"|"mit_maengeln","product_status": "available"|"reserved"|"given","subscriber_status": "pending"|"confirmed"|"unsubscribed","user_role": "customer"|"owner"|"admin"
+            "email_kind": "waitlist_available"|"waitlist_given"|"reservation_expired"|"order_requested_owner"|"order_received_customer"|"order_confirmed_customer"|"order_cancelled_customer","message_status": "new"|"answered"|"archived","offer_type": "sale"|"donation"|"gift","order_status": "requested"|"confirmed"|"cancelled"|"completed","product_condition": "wie_neu"|"gut"|"gebraucht"|"mit_maengeln","product_status": "available"|"reserved"|"given","subscriber_status": "pending"|"confirmed"|"unsubscribed","user_role": "customer"|"owner"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -441,7 +441,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "email_kind": ["waitlist_available", "waitlist_given", "reservation_expired"],"message_status": ["new", "answered", "archived"],"offer_type": ["sale", "donation", "gift"],"order_status": ["requested", "confirmed", "cancelled", "completed"],"product_condition": ["wie_neu", "gut", "gebraucht", "mit_maengeln"],"product_status": ["available", "reserved", "given"],"subscriber_status": ["pending", "confirmed", "unsubscribed"],"user_role": ["customer", "owner", "admin"]
+            "email_kind": ["waitlist_available", "waitlist_given", "reservation_expired", "order_requested_owner", "order_received_customer", "order_confirmed_customer", "order_cancelled_customer"],"message_status": ["new", "answered", "archived"],"offer_type": ["sale", "donation", "gift"],"order_status": ["requested", "confirmed", "cancelled", "completed"],"product_condition": ["wie_neu", "gut", "gebraucht", "mit_maengeln"],"product_status": ["available", "reserved", "given"],"subscriber_status": ["pending", "confirmed", "unsubscribed"],"user_role": ["customer", "owner", "admin"]
           }
         }
 } as const

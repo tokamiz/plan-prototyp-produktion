@@ -1,12 +1,18 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { buttonClass } from '../components/buttonClass'
+import { Link, useLocation, useParams } from 'react-router'
+import { buttonClass } from '../components/classes'
 import { ButtonLink, Container, ErrorMessage, OfferBadge, Spinner, StatusBadge } from '../components/ui'
+import { FormError } from '../components/form'
 import { site } from '../content/site'
+import { loginLink, useAuth } from '../features/auth/useAuth'
 import { cart, useCart } from '../features/cart/cart'
 import { productQuery, waitlistLevelQuery } from '../features/products/api'
 import { ProductImage } from '../features/products/ProductImage'
+import { myOrdersQuery } from '../features/orders/api'
+import { joinWaitlist, leaveWaitlist, myWaitlistQuery } from '../features/waitlist/api'
+import { errorMessage } from '../lib/errors'
+import type { WaitlistLevel } from '../lib/types'
 import { CONDITION_LABELS, WAITLIST_LABELS, offerPriceText } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -111,15 +117,81 @@ function ProductAction({ productId, status }: { productId: string; status: 'avai
 }
 
 function WaitlistInfo({ productId }: { productId: string }) {
+  const { user } = useAuth()
+  const location = useLocation()
   const level = useQuery(waitlistLevelQuery(productId))
+
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
+    <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
       <p className="font-medium">Dieses Stück ist gerade reserviert.</p>
-      {level.data && <p className="mt-1">{WAITLIST_LABELS[level.data]}</p>}
-      <p className="mt-2 text-muted">
-        Melde dich an, um dich auf die Warteliste zu setzen. Wird das Stück wieder frei, bekommst du eine E-Mail.
-      </p>
+      {user ? (
+        <WaitlistAction productId={productId} userId={user.id} level={level.data} />
+      ) : (
+        <>
+          {level.data && <p>{WAITLIST_LABELS[level.data]}</p>}
+          <p>
+            <Link to={loginLink(location.pathname)} className="font-medium text-accent underline">
+              Melde dich an
+            </Link>
+            , um dich auf die Warteliste zu setzen. Wird das Stück wieder frei, bekommst du eine E-Mail.
+          </p>
+        </>
+      )}
     </div>
+  )
+}
+
+function WaitlistAction({ productId, userId, level }: { productId: string; userId: string; level?: WaitlistLevel }) {
+  const queryClient = useQueryClient()
+  const waitlist = useQuery(myWaitlistQuery(userId))
+  const orders = useQuery(myOrdersQuery(userId))
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['me', 'waitlist'] })
+    queryClient.invalidateQueries({ queryKey: ['waitlist-level', productId] })
+  }
+  const join = useMutation({ mutationFn: () => joinWaitlist(productId), onSuccess: refresh })
+  const leave = useMutation({ mutationFn: leaveWaitlist, onSuccess: refresh })
+
+  if (waitlist.isPending || orders.isPending) return <p className="text-muted">Wird geladen …</p>
+
+  const ownReservation = orders.data?.some(
+    (o) => (o.status === 'requested' || o.status === 'confirmed') && o.items.some((i) => i.product?.id === productId),
+  )
+  const entry = waitlist.data?.find((e) => e.product?.id === productId)
+
+  if (ownReservation) {
+    return (
+      <p>
+        Du hast dieses Stück reserviert. Details findest du unter{' '}
+        <Link to="/konto" className="underline">
+          Mein Konto
+        </Link>
+        .
+      </p>
+    )
+  }
+
+  if (entry) {
+    return (
+      <>
+        <p className="font-medium text-gift">✓ Du stehst auf der Warteliste.</p>
+        <p>Wird das Stück wieder frei, bekommst du eine E-Mail. Wer dann zuerst anfragt, bekommt es.</p>
+        <button onClick={() => leave.mutate(entry.id)} disabled={leave.isPending} className="text-muted underline hover:text-accent">
+          Von der Warteliste austragen
+        </button>
+      </>
+    )
+  }
+
+  return (
+    <>
+      {level && <p>{WAITLIST_LABELS[level]}</p>}
+      <button onClick={() => join.mutate()} disabled={join.isPending} className={buttonClass()}>
+        Benachrichtige mich, wenn es wieder frei wird
+      </button>
+      <FormError>{join.isError ? errorMessage(join.error) : null}</FormError>
+    </>
   )
 }
 

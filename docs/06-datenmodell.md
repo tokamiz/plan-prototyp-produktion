@@ -132,7 +132,7 @@ erDiagram
     }
     email_outbox {
         uuid id PK
-        text kind "waitlist_available | waitlist_given | reservation_expired"
+        text kind "waitlist_* | reservation_expired | order_*"
         text recipient
         jsonb payload
         timestamptz created_at

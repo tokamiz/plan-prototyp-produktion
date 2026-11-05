@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { OFFER_LABELS, STATUS_LABELS } from '../lib/format'
-import { buttonClass } from './buttonClass'
+import { buttonClass } from './classes'
 import type { OfferType, ProductStatus } from '../lib/types'
 
 /** Kleine, wiederverwendbare Bausteine der Oberfläche */

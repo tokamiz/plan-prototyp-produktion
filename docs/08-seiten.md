@@ -13,6 +13,7 @@ flowchart LR
         Post["/news/:slug"]
         Login["/login"]
         Reg["/registrieren"]
+        Pw["/passwort-vergessen<br/>/passwort-neu"]
         Konto["/konto<br/>(eingeloggt)"]
         Kontakt["/kontakt"]
         Legal["/impressum<br/>/datenschutz"]
@@ -32,6 +33,8 @@ flowchart LR
     Detail -->|Frage zu diesem Stück| Kontakt
     Korb -->|Anfrage| Login
     Login --> Konto
+    Login --> Reg
+    Login --> Pw
     Login -->|Rolle admin| Dash
     Dash --> AStuecke & ABlog & AAnfragen & ASpenden & ANews & ANachr
 ```
@@ -45,7 +48,9 @@ flowchart LR
 | `/stuecke/:slug` | Bildergalerie, Zustand, Alter, Geschichte, Angebotsart, „In den Korb“, „Frage zu diesem Stück“. Bei reservierten Stücken: grobe Angabe zur Warteliste und „Benachrichtige mich, wenn es wieder frei wird“ |
 | `/korb` | Stücke, Wunschbeträge für Spenden, Empfänger-Auswahl, Nachricht, Hinweis zur Abholfrist von 10 Tagen, „Anfrage senden“ |
 | `/news`, `/news/:slug` | Blog |
-| `/login`, `/registrieren` | Anmeldung |
+| `/login` | Anmelden mit E-Mail und Passwort; danach zurück zur vorherigen Seite (`?weiter=/korb`) |
+| `/registrieren` | Name, E-Mail, Passwort (mind. 8 Zeichen); Bestätigung per E-Mail-Link |
+| `/passwort-vergessen`, `/passwort-neu` | Link zum Zurücksetzen per E-Mail, dann neues Passwort festlegen |
 | `/konto` | Eigene Anfragen mit Status und „Abholung bis …“, offene Anfragen stornieren, bei Spenden der Link zum Empfänger; eigene Wartelisten-Einträge mit „Austragen“ |
 | `/kontakt` | Kontaktformular: Name, E-Mail, Betreff, Nachricht. Kommt man von einem Stück, ist es vorausgewählt. Eingeloggte Nutzer finden Name und E-Mail schon ausgefüllt |
 | `/newsletter/bestaetigt`, `/newsletter/abgemeldet` | Rückmeldungen |

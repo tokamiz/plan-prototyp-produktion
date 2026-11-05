@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react'
 
 export interface CartItem {
   productId: string
-  /** Nur bei Spenden-Stücken: Wunschbetrag in Cent */
+  /** Nur bei Spenden-Stücken: Wunschbetrag in Cent. Fehlt er, gilt der Richtwert; 0 = Feld geleert */
   amountCents?: number
 }
 

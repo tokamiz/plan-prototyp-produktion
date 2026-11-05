@@ -39,3 +39,31 @@ flowchart LR
 
 **Voraussetzungen lokal:** Node.js, Docker Desktop oder OrbStack. Die
 Supabase-CLI läuft über `npx` und muss nicht installiert werden.
+
+## Befehle
+
+| Befehl | Was er tut |
+|---|---|
+| `npm run dev` | Website lokal starten (http://localhost:5173) |
+| `npm run db:start` / `npm run db:stop` | Supabase lokal starten/stoppen (Docker muss laufen) |
+| `npm run db:reset` | Datenbank neu aufbauen und Beispieldaten laden |
+| `npm run db:test` | Datenbank-Tests (`supabase/tests/database`) |
+| `npm run db:types` | TypeScript-Typen aus der Datenbank erzeugen (nach jeder Migration) |
+| `npm test` | Frontend-Tests (Vitest) |
+| `npm run lint` | Code-Prüfung (oxlint) |
+| `npm run build` | Produktions-Build nach `dist/` |
+
+## Lokale Adressen und Test-Konten
+
+| Was | Adresse |
+|---|---|
+| Website | http://localhost:5173 |
+| Supabase Studio (Daten ansehen) | http://127.0.0.1:54323 |
+| Mailpit (alle E-Mails, z. B. Bestätigungslinks) | http://127.0.0.1:54324 |
+
+| Rolle | E-Mail | Passwort |
+|---|---|---|
+| Admin | `admin@flohmarkt.local` | `flohmarkt-admin` |
+| Kunde | `kunde@flohmarkt.local` | `flohmarkt-kunde` |
+
+Die Test-Konten entstehen aus `supabase/seed.sql` und gibt es nur lokal.
