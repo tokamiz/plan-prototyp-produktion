@@ -90,3 +90,25 @@ als Werkzeug, nicht auf einem Server.
 - **Row Level Security** auf dem Server: Das ist die eigentliche Sicherheit. Auch wer die API direkt aufruft, kommt nicht an fremde Daten.
 - **Die Rolle `admin`** kann nur in der Datenbank vergeben werden, nicht über die App.
 - **Geheime Schlüssel** (Brevo, Service-Role-Key) liegen nur in den Edge-Function-Secrets, nie im Repository oder im Browser.
+
+## Datenbank-Funktionen
+
+Logik, die zuverlässig oder geschützt sein muss, liegt als Funktion in der Datenbank
+(`supabase/migrations`). Das Frontend ruft sie mit `supabase.rpc('…')` auf.
+
+| Funktion | Wer darf sie aufrufen | Aufgabe |
+|---|---|---|
+| `request_order` | angemeldete Personen | Korb als Anfrage absenden: prüft Verfügbarkeit, Geschenk-Grenze, Spende; reserviert; eine Anfrage pro Besitzer |
+| `join_waitlist` | angemeldete Personen | Auf die Warteliste eines reservierten Stücks setzen (mit allen Regeln) |
+| `waitlist_level` | alle | Grobe Angabe zur Warteliste: none / some / many |
+| `my_newsletter_status`, `set_my_newsletter` | angemeldete Personen | Newsletter im Konto ansehen, an- und abbestellen (nur eigene Adresse) |
+| `admin_user_emails` | nur Admin | E-Mail-Adressen zu Anfragen |
+| `is_admin` | alle (liefert nur true/false) | Prüfung in den Zugriffsregeln |
+| `claim_outbox`, `order_mail_data`, `contact_recipient` | nur Edge Functions (Service-Role) | Mailversand: Mails übernehmen, Inhalte laden, Empfänger bestimmen |
+| `expire_reservations`, `trigger_outbox_send` | nur pg_cron | Nachts abgelaufene Reservierungen stornieren; alle 5 Minuten den Mailversand anstoßen |
+| `gift_limit`, `pickup_days`, `waitlist_many_threshold` | intern | Einstellungen an einer Stelle (3 Geschenke, 10 Tage, „mehr als 3“) |
+
+**Trigger** (laufen automatisch bei Änderungen): Profil beim Registrieren anlegen ·
+Newsletter nach bestätigter Registrierung mit Häkchen · Statuswechsel einer Anfrage prüfen
+und Stücke mitziehen · Mails bei neuer Anfrage, Bestätigung, Stornierung · Warteliste
+benachrichtigen, wenn ein Stück frei oder vergeben ist · `updated_at` setzen.

@@ -1,12 +1,16 @@
+# Automatische Prüfung bei jedem Push und Pull Request (docs/09-entwicklung-und-deployment.md)
+# Drei Jobs laufen parallel. Ist einer rot, steht auf GitHub ein ✗ am Commit.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
-  check:
+  frontend:
+    name: Frontend (Lint, Tests, Build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,3 +22,32 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  functions:
+    name: Edge Functions (Typprüfung)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: deno check
+        working-directory: supabase/functions
+        run: deno check */index.ts
+
+  database:
+    name: Datenbank (Migrationen, Beispieldaten, pgTAP-Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Startet Supabase in Docker und spielt alle Migrationen und seed.sql ein.
+      # Dienste, die die Tests nicht brauchen, bleiben aus (schneller).
+      - name: Supabase starten
+        run: npx supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Datenbank-Tests
+        run: npx supabase test db

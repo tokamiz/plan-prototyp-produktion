@@ -8,6 +8,7 @@ import { buttonClass } from '../../components/classes'
 import { FormError, Notice, TextAreaField, TextField } from '../../components/form'
 import { ErrorMessage, Spinner } from '../../components/ui'
 import { deletePost, fetchAdminPost, savePost } from '../../features/admin/api'
+import { createdState } from '../../features/admin/createdNotice'
 import { removeImages, uploadImage } from '../../features/admin/images'
 import { postSchema, toPostInsert, type PostFormValues } from '../../features/admin/schemas'
 import { errorMessage } from '../../lib/errors'
@@ -70,8 +71,8 @@ function PostForm({ post }: { post: Post | null }) {
       queryClient.invalidateQueries({ queryKey: ['post'] })
       setCover(null)
       setRemoveCover(false)
-      setSaved(true)
-      if (!post) navigate(`/admin/blog/${id}`, { replace: true })
+      if (post) setSaved(true) // Bearbeiten: auf der Seite bleiben
+      else navigate('/admin/blog', createdState(id, form.getValues('title'))) // Neu: zur Übersicht (E72)
     },
   })
 

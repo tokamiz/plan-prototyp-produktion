@@ -240,3 +240,38 @@ export async function setMessageStatus(id: string, status: MessageStatus) {
 export async function deleteMessage(id: string) {
   check(await supabase.from('contact_messages').delete().eq('id', id))
 }
+
+// ---------------------------------------------------------------- Kategorien
+
+export async function fetchAdminCategories() {
+  return check(
+    await supabase.from('categories').select('id, slug, name, sort_order, products(count)').order('sort_order'),
+  )
+}
+
+export async function saveCategory(values: { name: string; sort_order: number }, id?: string): Promise<string> {
+  if (id) {
+    // Slug bleibt beim Umbenennen gleich, damit geteilte Links (?kategorie=…) weiter funktionieren
+    check(await supabase.from('categories').update(values).eq('id', id))
+    return id
+  }
+  const base = slugify(values.name)
+  const rows = check(await supabase.from('categories').select('slug').like('slug', `${base}%`))
+  const created = check(
+    await supabase
+      .from('categories')
+      .insert({ ...values, slug: uniqueSlug(base, rows.map((r) => r.slug)) })
+      .select('id')
+      .single(),
+  )
+  return created.id
+}
+
+/** Stücke der Kategorie bleiben erhalten, sie sind danach „ohne Kategorie“ */
+export async function deleteCategory(id: string) {
+  check(await supabase.from('categories').delete().eq('id', id))
+}
+
+export async function fetchNewsletter(id: string) {
+  return check(await supabase.from('newsletters').select('id, subject, content, sent_at, recipient_count').eq('id', id).single())
+}

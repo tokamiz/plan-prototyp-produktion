@@ -2,14 +2,18 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { fieldClass } from '../../components/classes'
+import { Notice } from '../../components/form'
 import { ButtonLink, EmptyState, ErrorMessage, OfferBadge, Spinner, StatusBadge } from '../../components/ui'
 import { fetchAdminProducts } from '../../features/admin/api'
+import { useCreated } from '../../features/admin/createdNotice'
 import { ProductImage } from '../../features/products/ProductImage'
 import { offerPriceText } from '../../lib/format'
 
 export function AdminProductsPage() {
   const products = useQuery({ queryKey: ['admin', 'products'], queryFn: fetchAdminProducts })
   const [search, setSearch] = useState('')
+  // Nach „Stück anlegen“: Hinweis und das neue Stück hervorheben
+  const created = useCreated()
 
   if (products.isPending) return <Spinner />
   if (products.isError) return <ErrorMessage error={products.error} retry={() => products.refetch()} />
@@ -19,6 +23,11 @@ export function AdminProductsPage() {
 
   return (
     <div className="space-y-4">
+      {created && (
+        <Notice tone="success">
+          „{created.title}“ wurde angelegt und ist jetzt auf der Website zu sehen.
+        </Notice>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           type="search"
@@ -40,7 +49,11 @@ export function AdminProductsPage() {
             const images = [...p.images].sort((a, b) => a.sort_order - b.sort_order)
             return (
               <li key={p.id}>
-                <Link to={`/admin/stuecke/${p.id}`} className="flex items-center gap-4 p-3 hover:bg-paper">
+                <Link
+                  to={`/admin/stuecke/${p.id}`}
+                  aria-current={p.id === created?.id ? 'true' : undefined}
+                  className={`flex items-center gap-4 p-3 hover:bg-paper ${p.id === created?.id ? 'bg-gift-soft/60' : ''}`}
+                >
                   <span className="size-14 shrink-0 overflow-hidden rounded-lg">
                     <ProductImage image={images[0]} title={p.title} />
                   </span>

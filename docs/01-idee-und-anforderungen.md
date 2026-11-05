@@ -29,12 +29,12 @@ automatisch storniert.
 |---|---|---|
 | Landing Page | Hero, Services, Über uns | „So funktioniert's“ erklärt Kaufen, Spenden und Verschenken; „Über uns“ erzählt, wer hinter dem Flohmarkt steht |
 | News-Feed | Dynamisch aus der Datenbank | Tabelle `posts`, die neuesten Beiträge auf der Startseite |
-| Shop | Übersicht, Detailansicht, Warenkorb, Kauf-Button ohne Zahlung | Stücke, Korb im Browser, „Anfrage senden“ reserviert die Stücke |
-| User-Login | Registrieren und anmelden | Supabase Auth (E-Mail und Passwort) |
-| Newsletter-Formular | Valide Anmeldung | Zod-Validierung, Double-Opt-in |
+| Shop | Übersicht, Detailansicht, Warenkorb, Kauf-Button ohne Zahlung | Stücke mit Suche, Filter, Sortierung und Kategorien; Korb im Browser; „Anfrage senden“ reserviert die Stücke |
+| User-Login | Registrieren und anmelden | Supabase Auth (E-Mail und Passwort); Bestätigung per E-Mail (erneut anforderbar); Passwort mit Groß-/Kleinbuchstabe, Zahl und Sonderzeichen, geprüft im Browser und auf dem Server; Passwort vergessen |
+| Newsletter-Formular | Valide Anmeldung | Prüfung im Browser und in der Edge Function, Double-Opt-in; zusätzlich freiwilliges Kästchen bei der Registrierung und An-/Abbestellen unter „Mein Konto“ |
 | Warteliste und Abholfrist | *Zusätzlich, Wunsch der Auftraggeberin* | Bei reservierten Stücken eintragen, automatische E-Mail bei Freigabe; Stornierung nach 10 Tagen ohne Abholung |
 | Kontaktformular | *Zusätzlich, Wunsch der Auftraggeberin* | Fragen und Interesse melden, auch ohne Login; Benachrichtigung per E-Mail, Verwaltung im Admin-Bereich |
-| `/admin` | Geschützt, Statistiken | Protected Route und Row Level Security, Kennzahlen-Übersicht |
+| `/admin` | Geschützt, Statistiken | Protected Route und Row Level Security, Kennzahlen-Übersicht; außerdem Anfragen, Stücke mit Fotos, Kategorien, Spenden-Empfänger, Nachrichten |
 | CMS | Artikel erstellen und löschen, mit Bild-Upload | Blog-Verwaltung, Bilder in Supabase Storage |
 | CRM | Newsletter verfassen und versenden | Edge Function verschickt über Brevo |
-| Rahmen | Max. 2 €/Monat, zwei Wochen, stabil, erweiterbar, dokumentiert | Siehe Entscheidungen und Kosten |
+| Rahmen | Max. 2 €/Monat, zwei Wochen, stabil, erweiterbar, dokumentiert | Kosten nur für die Domain; 170+ automatische Tests und CI bei jedem Push; Doku in `docs/` (siehe Entscheidungen, Recherche, Qualität in 09) |

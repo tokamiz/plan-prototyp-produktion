@@ -1,0 +1,6 @@
+# Suchmaschinen dürfen die Website aufnehmen – außer den persönlichen und Verwaltungsseiten.
+User-agent: *
+Disallow: /admin
+Disallow: /konto
+Disallow: /korb
+Disallow: /newsletter/

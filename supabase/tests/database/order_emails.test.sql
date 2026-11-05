@@ -1,8 +1,21 @@
 -- Tests für die E-Mails rund um Anfragen (Postausgang).
--- Ausführen: npx supabase test db   (nutzt die Beispieldaten aus seed.sql)
+-- Ausführen: npx supabase test db   (legt eigene Testdaten an)
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(6);
+
+-- Eigene Testdaten: unabhängig von seed.sql und von dem, was lokal gerade ausprobiert wird.
+-- Alles wird am Ende mit rollback wieder entfernt.
+insert into auth.users (id, email, aud, role)
+values ('cccccccc-0000-0000-0000-000000000001', 'testkunde@example.com', 'authenticated', 'authenticated');
+insert into public.products (owner_id, title, slug, description, offer_type, price_cents) values
+  ('11111111-1111-1111-1111-111111111111', 'Test-Pfanne',    't-pfanne',   '', 'sale', 2000),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Service',   't-service',  '', 'sale', 3500),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Kanne',     't-kanne',    '', 'donation', 1000),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Kochbuch',  't-kochbuch', 'Testmärchen zum Vorlesen', 'donation', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Teller',    't-teller',   '', 'gift', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Bücher',    't-buecher',  '', 'gift', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Wecker',    't-wecker',   '', 'gift', null);
 
 -- Mit leerem Postausgang beginnen (lokal liegen evtl. schon verschickte Mails darin).
 -- Alles läuft in einer Transaktion und wird am Ende zurückgerollt.
@@ -18,18 +31,18 @@ create function pg_temp.login(p_user uuid) returns void language sql as $$
 $$;
 
 set local role authenticated;
-select pg_temp.login('22222222-2222-2222-2222-222222222222');
+select pg_temp.login('cccccccc-0000-0000-0000-000000000001');
 
 create temp table o1 as
-select public.request_order(jsonb_build_array(jsonb_build_object('product_id', pg_temp.pid('gusseiserne-pfanne')))) as id;
+select public.request_order(jsonb_build_array(jsonb_build_object('product_id', pg_temp.pid('t-pfanne')))) as id;
 create temp table o2 as
-select public.request_order(jsonb_build_array(jsonb_build_object('product_id', pg_temp.pid('mechanischer-wecker')))) as id;
+select public.request_order(jsonb_build_array(jsonb_build_object('product_id', pg_temp.pid('t-wecker')))) as id;
 
 reset role;
 select is(pg_temp.mails('order_requested_owner'), 2::bigint, 'Besitzer bekommt pro Anfrage eine Mail');
 select is(
   (select recipient from public.email_outbox where kind = 'order_received_customer' limit 1),
-  'kunde@flohmarkt.local', 'Kunde bekommt eine Eingangsbestätigung');
+  'testkunde@example.com', 'Kunde bekommt eine Eingangsbestätigung');
 set local role authenticated;
 
 -- Kunde storniert selbst: keine Mail

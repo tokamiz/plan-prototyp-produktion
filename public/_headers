@@ -1,0 +1,12 @@
+# HTTP-Header für Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/)
+
+/*
+  # Browser sollen Dateitypen nicht raten, die Seite nicht in fremde Seiten einbetten
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Dateien mit Prüfsumme im Namen ändern sich nie → ein Jahr zwischenspeichern
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

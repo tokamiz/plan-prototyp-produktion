@@ -83,6 +83,8 @@ sequenceDiagram
 
 ## Zeitplan
 
+Ursprünglich geplant waren zwei Wochen (04.–17.11.). Die technische Umsetzung war am 06.11. fertig; die restliche Zeit bleibt für Deployment, Design, Texte und Puffer.
+
 ```mermaid
 gantt
     title Zwei Wochen bis zur Messe
@@ -93,15 +95,17 @@ gantt
     Recherche, Konzept, Doku          :done, 2026-11-04, 1d
     section Backend
     Migrationen, RLS, Seed, Warteliste :done, 2026-11-04, 2d
-    Edge Functions Newsletter, Kontakt, Postausgang :2026-11-12, 1d
+    Edge Functions Newsletter, Kontakt, Postausgang :done, 2026-11-05, 1d
     section Frontend öffentlich
-    Layout, Landing Page, News        :2026-11-07, 2d
-    Stücke, Detail, Korb, Anfrage     :2026-11-09, 2d
-    Login, Konto, Newsletter, Kontakt :2026-11-11, 1d
+    Layout, Landing Page, News        :done, 2026-11-05, 1d
+    Stücke, Detail, Korb, Anfrage     :done, 2026-11-05, 1d
+    Login, Konto, Newsletter, Kontakt :done, 2026-11-05, 1d
     section Admin
-    Übersicht, Stücke, Blog, Upload   :2026-11-13, 2d
-    Anfragen, Spenden, Newsletter, Nachrichten :2026-11-15, 1d
+    Übersicht, Stücke, Blog, Upload   :done, 2026-11-05, 1d
+    Anfragen, Spenden, Newsletter, Nachrichten :done, 2026-11-05, 1d
     section Produktion
-    Tests, Deployment, Keep-Alive     :2026-11-16, 1d
-    Puffer, Reflexion                 :2026-11-17, 1d
+    Tests, CI, Keep-Alive, README     :done, 2026-11-05, 2d
+    Deployment                        :2026-11-07, 2d
+    Design und Texte                  :2026-11-09, 3d
+    Puffer, Reflexion                 :2026-11-12, 6d
 ```

@@ -6,6 +6,7 @@
       <div style="background:#fff;border:1px solid #e7ddd0;border-radius:12px;padding:20px">
         <p>Willkommen beim freundlichen Flohmarkt!</p>
         <p>Bitte bestätige deine E-Mail-Adresse, damit du Stücke anfragen kannst:</p>
+        {{ if .Data.newsletter }}<p>Mit der Bestätigung bestellst du auch unseren Newsletter. Abbestellen kannst du ihn jederzeit unter „Mein Konto“ oder mit dem Link in jeder Ausgabe.</p>{{ end }}
         <p>
           <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#a64b2a;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">E-Mail-Adresse bestätigen</a>
         </p>

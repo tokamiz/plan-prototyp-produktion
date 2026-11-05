@@ -6,6 +6,7 @@ const TABS = [
   { to: '/admin', label: 'Übersicht', end: true },
   { to: '/admin/anfragen', label: 'Anfragen' },
   { to: '/admin/stuecke', label: 'Stücke' },
+  { to: '/admin/kategorien', label: 'Kategorien' },
   { to: '/admin/blog', label: 'Blog' },
   { to: '/admin/newsletter', label: 'Newsletter' },
   { to: '/admin/nachrichten', label: 'Nachrichten' },

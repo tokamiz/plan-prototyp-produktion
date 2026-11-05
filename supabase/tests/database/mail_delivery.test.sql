@@ -4,6 +4,19 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(9);
 
+-- Eigene Testdaten: unabhängig von seed.sql und von dem, was lokal gerade ausprobiert wird.
+-- Alles wird am Ende mit rollback wieder entfernt.
+insert into auth.users (id, email, aud, role)
+values ('cccccccc-0000-0000-0000-000000000001', 'testkunde@example.com', 'authenticated', 'authenticated');
+insert into public.products (owner_id, title, slug, description, offer_type, price_cents) values
+  ('11111111-1111-1111-1111-111111111111', 'Test-Pfanne',    't-pfanne',   '', 'sale', 2000),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Service',   't-service',  '', 'sale', 3500),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Kanne',     't-kanne',    '', 'donation', 1000),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Kochbuch',  't-kochbuch', 'Testmärchen zum Vorlesen', 'donation', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Teller',    't-teller',   '', 'gift', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Bücher',    't-buecher',  '', 'gift', null),
+  ('11111111-1111-1111-1111-111111111111', 'Test-Wecker',    't-wecker',   '', 'gift', null);
+
 delete from public.email_outbox;
 insert into public.email_outbox (kind, recipient, created_at) values
   ('newsletter', 'a@example.com', now() - interval '3 minutes'),
@@ -42,7 +55,7 @@ select is(
   array['zwei@example.com'], 'Sofortversand übernimmt nur die eigenen Mails');
 
 select is(public.contact_recipient(null), 'admin@flohmarkt.local', 'Allgemeine Fragen gehen an die Admin');
-select is(public.contact_recipient((select id from public.products where slug = 'gusseiserne-pfanne')),
+select is(public.contact_recipient((select id from public.products where slug = 't-pfanne')),
   'admin@flohmarkt.local', 'Fragen zu einem Stück gehen an dessen Besitzer');
 
 -- Besucher und Kunden dürfen diese Funktionen nicht aufrufen

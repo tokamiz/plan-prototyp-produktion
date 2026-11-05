@@ -1,57 +1,88 @@
-# Plan Prototyp Produktion
+# Ein freundlicher Flohmarkt
 
-## Plan, Prototyp, Produktion
+> *Verkaufen, verschenken, weitergeben.*
 
-AI-First in professionellen Händen ermöglicht vieles, vor allem wo viel Boilerplate-Code einfließt. Um dies zu demonstrieren, wollen wir uns nun gewissermaßen der Königsdisziplin annehmen: Ein Szenario, wo AI-First das leistet, wofür früher eine ganze Webagentur benötigt wurde.
+Wir haben viele alte Sachen, die wir gerne an Verwandte, Freunde, Bekannte und
+einfach gute Menschen weitergeben möchten. Diese Website ist der Flohmarkt dafür:
+Jedes Stück kann **gekauft**, **gegen eine Spende** mitgenommen oder **geschenkt**
+werden. Bezahlt und übergeben wird persönlich.
 
-Dieses Szenario ist das wahrscheinlichste in der realen Welt, und wenn man dieses meistert, kann man sagen, man hat die ganze Thematik wirklich durchdrungen. Deshalb ist dies dein Abschlussprojekt.
+Abschlussprojekt „Plan, Prototyp, Produktion“ der App Akademie
+([Aufgabenstellung](docs/00-aufgabe.md)).
 
-Es geht um die Erstellung einer professionellen Webpräsenz für eine kleine Organisation oder einen Freund. Die Anforderungen sind spezifisch und herausfordernd. Normalerweise wäre dies ein Projekt für ein 3-köpfiges Agentur-Team über einen oder mehrere Monate. Deine Aufgabe ist es, dieses Projekt alleine in zwei Wochen umzusetzen.
+## Was die Website kann
 
-Funktionale Anforderungen:
-- CMS: Sie wollen ihre News und Blogartikel selbst pflegen können.
-- CRM: Sie wollen Kunden per E-Mail-Newsletter binden.
-- Shop-Funktion: Es soll eine sehr kleine Shop-Funktionalität integriert sein (Produkte ansehen, Warenkorb füllen), jedoch ohne die komplexe Zahlungsabwicklung (nur bis zum "Kauf"-Button).
-- User-Login: Nutzer sollen sich auf der Seite registrieren und anmelden können.
+| Für Besucher | Für die Verwaltung (`/admin`) |
+|---|---|
+| Stücke mit Suche, Filter und Sortierung | Übersicht mit Zahlen und Warnungen |
+| Korb und Anfrage (Reservierung, Abholung in 10 Tagen) | Anfragen bestätigen, abschließen, Frist verlängern |
+| Spende an ausgewählte Organisationen oder direkt | Stücke mit Fotos, Kategorien, Spenden-Empfänger |
+| Warteliste für reservierte Stücke | Blog mit Titelbild |
+| Konto, Newsletter (Double-Opt-in), Kontaktformular | Newsletter verfassen und versenden, Nachrichten |
 
-Rahmenbedingungen:
-- Harte Restriktion: Sie weigern sich strikt, monatliche Serverkosten zu zahlen (abgesehen von der Domain). Budget: maximal 2 Euro pro Monat oder 24 Euro pro Jahr.
-- Deadline: Aufgrund einer anstehenden Messe muss das System in maximal zwei Wochen stehen.
+## Technik
 
-Hauptanforderung ist, dass das System:
-- Fehlerfrei und stabil läuft
-- Erweiterbar ist
-- Verständlich dokumentiert ist
+React + Vite + TypeScript · Tailwind CSS · Supabase (Postgres, Auth, Storage,
+Edge Functions) · Brevo (E-Mail) · Cloudflare Pages (Hosting) · GitHub Actions (CI, Keep-Alive)
 
-Denn du willst danach eigentlich nicht mehr daran weiterarbeiten.
+**Laufende Kosten: nur die Domain** (ca. 5–15 € pro Jahr), keine Kreditkarte nötig.
+Warum genau diese Dienste: [Recherche](docs/03-recherche.md) und [Entscheidungsprotokoll](docs/02-entscheidungen.md).
 
-Welche Technologien du verwendest (Flutter, PHP, HTML, Hugo...) ist ganz dir überlassen.
+## Schnellstart (lokal)
 
-Es geht hierbei nicht nur allein um die Umsetzung, sondern auch darum, die Recherche durchzuführen – ein zentraler Punkt! Du musst selbst herausfinden, welche Tools in dieses "Zero-Cost"-Konzept passen.
+Voraussetzungen: [Node.js](https://nodejs.org) 24+ und [Docker Desktop](https://www.docker.com/products/docker-desktop/) (läuft).
 
-Stichworte & Hinweise für die Recherche:
-- Firebase
-- MailChimp
-- GitHub Student Developer Pack
-- Stripe
+```bash
+npm install
+cp .env.example .env.local                                   # Werte siehe unten
+cp supabase/functions/.env.example supabase/functions/.env
+npm run db:start                                             # Supabase in Docker (beim ersten Mal einige Minuten)
+npx supabase status                                          # API URL und anon key → in .env.local eintragen
+npx supabase functions serve                                 # E-Mail-Funktionen (eigenes Terminal)
+npm run dev                                                  # http://localhost:5173
+```
 
+| Lokal | Adresse / Zugang |
+|---|---|
+| Website | http://localhost:5173 |
+| Verwaltung | `admin@flohmarkt.local` / `flohmarkt-admin` |
+| Kunde | `kunde@flohmarkt.local` / `flohmarkt-kunde` |
+| Datenbank ansehen (Supabase Studio) | http://127.0.0.1:54323 |
+| Alle E-Mails (Mailpit – lokal geht nichts echt raus) | http://127.0.0.1:54324 |
 
-**Steps:**
-1. Der öffentliche Bereich - Was der Kunde und die Besucher sehen:
+## Prüfen
 
-- Webpräsenz & Shop: Eine moderne Landing Page (Hero, Services, Über uns) mit einem dynamischen News-Feed direkt aus der Datenbank sowie ein funktionierender Shop-Bereich (Produktübersicht, Detailansicht, Warenkorb).
-- Interaktion & User: Login/Registrierung für Kunden und ein valides Formular zur Newsletter-Anmeldung.
+```bash
+npm run lint        # Code-Prüfung
+npm test            # Frontend- und E-Mail-Vorlagen-Tests (Vitest)
+npm run db:test     # Datenbank-Tests (pgTAP): Zugriffsregeln, Anfragen, Warteliste, Mailversand
+npm run build       # Produktions-Build
+```
 
-2. Das Admin-Dashboard - Was der Geschäftsführer/Freund sieht (unter /admin):
+Dasselbe läuft bei jedem Push automatisch auf GitHub (`.github/workflows/ci.yml`),
+zusätzlich die Typprüfung der Edge Functions.
 
-- Zugriff & Sicherheit: Ein geschützter Bereich, der nur nach Login erreichbar ist (Protected Routes) und grundlegende Statistiken (z.B. Abonnenten-Zahl) anzeigt.
-- Verwaltung (CMS & CRM): Tools zum Erstellen und Löschen von Blogartikeln (inkl. Bild-Upload) sowie ein Bereich zum Verfassen und Versenden von Newslettern an die gespeicherten Abonnenten.
+## Dokumentation
 
-3. Abschluss-Reflexion: Am Ende schreibe eine kurze Reflexion:
-- Welche Gedanken hast du zu diesem Projekt?
-- Was denkst du darüber, dass man damit eine ganze Agentur ersetzen kann?
+Alles Weitere steht in **[DOCUMENTATION.md](DOCUMENTATION.md)** und im Ordner [`docs/`](docs/):
+Idee, Entscheidungen, Architektur, Datenmodell, Abläufe, Seiten, Deployment, Rechtliches.
 
+- **Online stellen:** [Checkliste in docs/09](docs/09-entwicklung-und-deployment.md#checkliste-für-die-veröffentlichung)
+- **Texte ändern:** `src/content/site.ts` (Startseite, Über uns, Impressum, Datenschutz)
+- **E-Mail-Texte:** `supabase/functions/_shared/templates.ts` und `supabase/templates/`
 
-## Abgabe
+## Projektaufbau
 
-Pushe deine Lösung in dieses Repository und warte auf Feedback im Feedback PR.
+```
+src/
+  content/site.ts        alle festen Texte der Website
+  pages/                 Seiten (öffentlich und admin/)
+  features/              Bausteine je Thema (products, cart, auth, admin, …)
+  components/, lib/      gemeinsame Oberflächen-Teile und Hilfsfunktionen
+supabase/
+  migrations/            Datenbank-Struktur, Zugriffsregeln, Funktionen (werden 1:1 online übernommen)
+  functions/             Edge Functions (E-Mail-Versand, Newsletter, Kontakt)
+  tests/database/        Datenbank-Tests
+  seed.sql               Beispieldaten – nur lokal
+docs/                    Dokumentation
+```

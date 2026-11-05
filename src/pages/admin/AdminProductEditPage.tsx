@@ -9,12 +9,14 @@ import { SelectField } from '../../components/SelectField'
 import { ErrorMessage, Spinner } from '../../components/ui'
 import {
   addProductImage,
+  saveCategory,
   deleteProduct,
   deleteProductImage,
   fetchAdminProduct,
   saveProduct,
   updateProductImage,
 } from '../../features/admin/api'
+import { createdState } from '../../features/admin/createdNotice'
 import { uploadImage } from '../../features/admin/images'
 import { productSchema, toProductInsert, type ProductFormValues } from '../../features/admin/schemas'
 import { categoriesQuery } from '../../features/products/api'
@@ -22,6 +24,8 @@ import { ProductImage } from '../../features/products/ProductImage'
 import { errorMessage } from '../../lib/errors'
 import { CONDITION_LABELS, OFFER_LABELS } from '../../lib/format'
 import { centsToInput } from '../../lib/money'
+
+const NEW_CATEGORY = '__neu__'
 
 /** /admin/stuecke/neu und /admin/stuecke/:id */
 export function AdminProductEditPage() {
@@ -43,11 +47,7 @@ export function AdminProductEditPage() {
         ← Alle Stücke
       </Link>
       <ProductForm key={p?.id ?? 'neu'} product={p} />
-      {p ? (
-        <Photos productId={p.id} title={p.title} images={[...p.images].sort((a, b) => a.sort_order - b.sort_order)} />
-      ) : (
-        <p className="text-sm text-muted">Fotos kannst du hinzufügen, sobald das Stück gespeichert ist.</p>
-      )}
+      {p && <Photos productId={p.id} title={p.title} images={[...p.images].sort((a, b) => a.sort_order - b.sort_order)} />}
       {p && <DangerZone product={p} />}
     </div>
   )
@@ -76,16 +76,52 @@ function ProductForm({ product }: { product: Product | null }) {
     },
   })
   const offer = useWatch({ control: form.control, name: 'offer_type' })
+  // Kategorie als gesteuertes Feld: so zeigt die Auswahl eine eben angelegte Kategorie zuverlässig an
+  form.register('category_id')
+  const categoryId = useWatch({ control: form.control, name: 'category_id' })
+  // null = Eingabefeld zu; Text = neue Kategorie wird gerade eingegeben
+  const [newCategory, setNewCategory] = useState<string | null>(null)
+  const createCategory = useMutation({
+    mutationFn: async (name: string) => {
+      const existing = categories.data?.find((c) => c.name.toLowerCase() === name.toLowerCase())
+      if (existing) return existing.id // gibt es schon → einfach auswählen
+      const nextSort = Math.max(0, ...(categories.data ?? []).map((c) => c.sort_order)) + 10
+      return saveCategory({ name, sort_order: nextSort })
+    },
+    onSuccess: async (id) => {
+      await queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] })
+      form.setValue('category_id', id, { shouldDirty: true })
+      setNewCategory(null)
+    },
+  })
   const errors = form.formState.errors
 
+  // Nur beim neuen Stück: Fotos schon im Formular auswählen, hochgeladen wird nach dem Anlegen
+  const [newPhotos, setNewPhotos] = useState<File[]>([])
+
   const save = useMutation({
-    mutationFn: (values: ProductFormValues) => saveProduct(toProductInsert(values), product?.id),
+    mutationFn: async (values: ProductFormValues) => {
+      const result = await saveProduct(toProductInsert(values), product?.id)
+      if (!product) {
+        let order = 0
+        for (const file of newPhotos) {
+          const path = await uploadImage(file, `products/${result.id}`)
+          await addProductImage(result.id, path, order++)
+        }
+      }
+      return result
+    },
     onSuccess: ({ id }) => {
       queryClient.invalidateQueries({ queryKey: ['admin'] })
       queryClient.invalidateQueries({ queryKey: ['products'] })
       queryClient.invalidateQueries({ queryKey: ['product'] })
-      setSaved(true)
-      if (!product) navigate(`/admin/stuecke/${id}`, { replace: true })
+      if (product) {
+        setSaved(true) // Bearbeiten: auf der Seite bleiben
+      } else {
+        // Neues Stück: zurück zur Übersicht, dort Hinweis und Hervorhebung (E72)
+        navigate('/admin/stuecke', createdState(id, form.getValues('title')))
+      }
     },
   })
 
@@ -102,17 +138,59 @@ function ProductForm({ product }: { product: Product | null }) {
       <TextField label="Titel" {...form.register('title')} error={errors.title} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Kategorie</span>
-          <SelectField {...form.register('category_id')}>
-            <option value="">– ohne –</option>
-            {categories.data?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </SelectField>
-        </label>
+        <div>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Kategorie</span>
+            <SelectField
+              value={newCategory !== null ? NEW_CATEGORY : categoryId}
+              onChange={(e) => {
+                // Letzter Eintrag „+ Neue Kategorie …“ öffnet das Eingabefeld darunter
+                if (e.target.value === NEW_CATEGORY) setNewCategory('')
+                else form.setValue('category_id', e.target.value, { shouldDirty: true })
+              }}
+            >
+              <option value="">– ohne –</option>
+              {categories.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+              <option value={NEW_CATEGORY}>+ Neue Kategorie …</option>
+            </SelectField>
+          </label>
+          {newCategory !== null && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                autoFocus
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    if (newCategory.trim()) createCategory.mutate(newCategory.trim())
+                  }
+                  if (e.key === 'Escape') setNewCategory(null)
+                }}
+                maxLength={60}
+                placeholder="Name der neuen Kategorie"
+                aria-label="Name der neuen Kategorie"
+                className={`${fieldClass} h-9 max-w-56`}
+              />
+              <button
+                type="button"
+                disabled={!newCategory.trim() || createCategory.isPending}
+                onClick={() => createCategory.mutate(newCategory.trim())}
+                className={`${buttonClass('secondary')} py-1.5`}
+              >
+                Anlegen
+              </button>
+              <button type="button" onClick={() => setNewCategory(null)} className="text-sm text-muted underline">
+                Abbrechen
+              </button>
+              <FormError>{createCategory.isError ? errorMessage(createCategory.error) : null}</FormError>
+            </div>
+          )}
+        </div>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Zustand</span>
           <SelectField {...form.register('condition')}>
@@ -170,11 +248,49 @@ function ProductForm({ product }: { product: Product | null }) {
         </label>
       )}
 
+      {!product && (
+        <div className="space-y-2">
+          <span className="block text-sm font-medium">Fotos (optional)</span>
+          {newPhotos.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {newPhotos.map((file, index) => (
+                <li key={`${file.name}-${index}`} className="flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-sm">
+                  {file.name}
+                  <button
+                    type="button"
+                    onClick={() => setNewPhotos((files) => files.filter((_, i) => i !== index))}
+                    aria-label={`${file.name} entfernen`}
+                    className="text-muted hover:text-red-700"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label className={buttonClass('secondary')}>
+            + Fotos auswählen
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="sr-only"
+              onChange={(e) => {
+                const files = [...(e.target.files ?? [])]
+                e.target.value = ''
+                setNewPhotos((current) => [...current, ...files])
+              }}
+            />
+          </label>
+          <p className="text-sm text-muted">Das erste Foto erscheint in der Übersicht. Reihenfolge und Beschreibungen kannst du später ändern.</p>
+        </div>
+      )}
+
       <FormError>{save.isError ? errorMessage(save.error) : null}</FormError>
       {saved && !form.formState.isDirty && <Notice tone="success">Gespeichert.</Notice>}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={save.isPending} className={buttonClass()}>
-          {save.isPending ? 'Wird gespeichert …' : product ? 'Änderungen speichern' : 'Stück anlegen'}
+          {save.isPending ? (newPhotos.length ? 'Fotos werden hochgeladen …' : 'Wird gespeichert …') : product ? 'Änderungen speichern' : 'Stück anlegen'}
         </button>
         {product && (
           <Link to={`/stuecke/${product.slug}`} className="text-sm text-accent hover:underline">

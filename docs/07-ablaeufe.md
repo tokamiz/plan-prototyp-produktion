@@ -61,6 +61,19 @@ sequenceDiagram
     A-->>B: „Deine Anmeldung ist bestätigt“
 ```
 
+### Newsletter über Registrierung oder „Mein Konto“
+
+```mermaid
+flowchart LR
+    R["Registrierung mit<br/>Kästchen „Newsletter“"] --> M["Bestätigungsmail<br/>(nennt den Newsletter)"]
+    M -->|"Klick auf den Link"| T["Trigger: E-Mail bestätigt<br/>→ subscribers: confirmed"]
+    K["Mein Konto:<br/>„Newsletter bestellen“"] -->|"set_my_newsletter(true)"| S[("subscribers")]
+    T --> S
+    K2["Mein Konto:<br/>„abbestellen“"] -->|"set_my_newsletter(false)"| S
+```
+
+Ohne Häkchen oder Klick wird niemand eingetragen (E68).
+
 ## Newsletter versenden
 
 ```mermaid

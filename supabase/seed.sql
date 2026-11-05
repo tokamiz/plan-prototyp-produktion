@@ -37,15 +37,7 @@ select gen_random_uuid(), id, id::text,
 update public.profiles set role = 'admin' where id = '11111111-1111-1111-1111-111111111111';
 
 -- -----------------------------------------------------------------------------
--- Kategorien
--- -----------------------------------------------------------------------------
-insert into public.categories (slug, name, sort_order) values
-  ('geschirr',   'Geschirr',            10),
-  ('buecher',    'Bücher',              20),
-  ('haushalt',   'Haushalt',            30),
-  ('historisches', 'Historisches',      40),
-  ('sonstiges',  'Sonstiges',           90);
-
+-- Kategorien: kommen aus der Migration 20261105230000_categories.sql
 -- -----------------------------------------------------------------------------
 -- Spenden-Empfänger: kommen aus der Migration 20261105150000_donation_recipients.sql
 -- -----------------------------------------------------------------------------

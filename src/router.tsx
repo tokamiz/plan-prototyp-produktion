@@ -13,6 +13,8 @@ export const router = createBrowserRouter([
   {
     Component: Layout,
     ErrorBoundary: RouteError,
+    // Wird beim direkten Aufruf einer nachgeladenen Seite kurz angezeigt
+    HydrateFallback: () => null,
     children: [
       { path: '/', Component: HomePage },
       { path: '/stuecke', lazy: async () => ({ Component: (await import('./pages/ProductsPage')).ProductsPage }) },
@@ -64,11 +66,25 @@ export const router = createBrowserRouter([
             path: 'stuecke/:id',
             lazy: async () => ({ Component: (await import('./pages/admin/AdminProductEditPage')).AdminProductEditPage }),
           },
+          {
+            path: 'kategorien',
+            lazy: async () => ({ Component: (await import('./pages/admin/AdminCategoriesPage')).AdminCategoriesPage }),
+          },
           { path: 'blog', lazy: async () => ({ Component: (await import('./pages/admin/AdminPostsPage')).AdminPostsPage }) },
           { path: 'blog/:id', lazy: async () => ({ Component: (await import('./pages/admin/AdminPostEditPage')).AdminPostEditPage }) },
           {
             path: 'newsletter',
             lazy: async () => ({ Component: (await import('./pages/admin/AdminNewsletterPage')).AdminNewsletterPage }),
+          },
+          {
+            path: 'newsletter/neu',
+            lazy: async () => ({ Component: (await import('./pages/admin/AdminNewsletterNewPage')).AdminNewsletterNewPage }),
+          },
+          {
+            path: 'newsletter/:id',
+            lazy: async () => ({
+              Component: (await import('./pages/admin/AdminNewsletterDetailPage')).AdminNewsletterDetailPage,
+            }),
           },
           {
             path: 'nachrichten',

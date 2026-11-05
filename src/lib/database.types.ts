@@ -333,6 +333,9 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_product_id": string }; Returns: undefined
                            },
+"my_newsletter_status":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "order_mail_data":
 { Args: { "p_order_id": string }; Returns: Json
                            },
@@ -341,6 +344,9 @@ isOneToOne: false
                            },
 "request_order":
 { Args: { "p_contact_phone"?: string,"p_donation_recipient_id"?: string,"p_items": Json,"p_message"?: string }; Returns: string[]
+                           },
+"set_my_newsletter":
+{ Args: { "p_subscribe": boolean }; Returns: string
                            },
 "trigger_outbox_send":
 { Args: Record<PropertyKey, never>; Returns: undefined

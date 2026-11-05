@@ -54,9 +54,9 @@ flowchart LR
 | `/news`, `/news/:slug` | Blog |
 | `/ueber-uns` | Wer hinter dem Flohmarkt steht, „So funktioniert's“, alle Spenden-Empfänger aus der Datenbank („Direkt an uns“ und die Organisationen). Eigener Menüpunkt; die Startseite zeigt eine Kurzfassung mit Link |
 | `/login` | Anmelden mit E-Mail und Passwort; danach zurück zur vorherigen Seite (`?weiter=/korb`) |
-| `/registrieren` | Name, E-Mail, Passwort (mind. 8 Zeichen); Bestätigung per E-Mail-Link |
+| `/registrieren` | Name, E-Mail, Passwort (mind. 8 Zeichen, Groß- und Kleinbuchstabe, Zahl, Sonderzeichen – mit Liste zum Abhaken), freiwilliges Kästchen „Newsletter“; Bestätigung per E-Mail-Link, „Bestätigungsmail erneut senden“ |
 | `/passwort-vergessen`, `/passwort-neu` | Link zum Zurücksetzen per E-Mail, dann neues Passwort festlegen |
-| `/konto` | Eigene Anfragen mit Status und „Abholung bis …“, offene Anfragen stornieren, bei Spenden der Link zum Empfänger; eigene Wartelisten-Einträge mit „Austragen“ |
+| `/konto` | Eigene Anfragen mit Status und „Abholung bis …“, offene Anfragen stornieren, bei Spenden der Link zum Empfänger; eigene Wartelisten-Einträge mit „Austragen“; Newsletter an- und abbestellen |
 | `/kontakt` | Kontaktformular: Name, E-Mail, Betreff, Nachricht. Kommt man von einem Stück, ist es vorausgewählt. Eingeloggte Nutzer finden Name und E-Mail schon ausgefüllt |
 | `/newsletter/bestaetigen?token=…`, `/newsletter/abmelden?token=…` | Ziel der Links aus den E-Mails; bestätigen bzw. abmelden und Ergebnis anzeigen |
 | `/impressum`, `/datenschutz` | Pflichtseiten |
@@ -93,9 +93,10 @@ flowchart LR
 |---|---|
 | Übersicht `/admin` | Neue Anfragen, bald ablaufende Fristen, neue Nachrichten, Abonnenten; Stücke je Angebotsart und Status; Wartelisten; Warnung bei Mails, die nicht rausgingen |
 | Anfragen `/admin/anfragen` | Filter Offen/Abgeholt/Storniert/Alle; Name, E-Mail, Telefon, Stücke, Beträge, Spenden-Empfänger, Nachricht; bestätigen, „Abgeholt“, stornieren, Frist +7 Tage; Fristen unter 2 Tagen hervorgehoben, dringendste zuerst |
-| Stücke `/admin/stuecke` | Liste mit Suche, Fotos und Zahl der Wartenden; anlegen, bearbeiten, löschen (inkl. Fotos); Preis/Richtwert je Angebotsart; Status „vergeben“ von Hand (z. B. außerhalb der Website weitergegeben) |
+| Stücke `/admin/stuecke` | Liste mit Suche, Fotos und Zahl der Wartenden; anlegen (Fotos gleich mit auswählen, danach zurück zur Liste mit dem neuen Stück hervorgehoben), bearbeiten, löschen (inkl. Fotos); Preis/Richtwert je Angebotsart; Kategorie auswählen oder direkt neu anlegen; Status „vergeben“ von Hand (z. B. außerhalb der Website weitergegeben) |
 | Fotos (im Stück) | Mehrere auf einmal hochladen, im Browser auf max. 1600 px verkleinert und als WebP gespeichert; Reihenfolge ändern, Beschreibung für Screenreader, löschen |
-| Blog `/admin/blog` | Beiträge anlegen, bearbeiten, löschen; Titelbild hochladen, ersetzen, entfernen; Markdown mit Vorschau; Entwurf oder veröffentlicht |
-| Newsletter `/admin/newsletter` | Schreiben mit Vorschau, Senden mit Rückfrage; Verlauf mit Versandstand („12 von 15 zugestellt“) |
+| Kategorien `/admin/kategorien` | Auswahlmenü mit allen Kategorien (mit Anzahl der Stücke) und „+ Neue Kategorie anlegen“; darunter Formular zum Umbenennen, Sortieren, Löschen bzw. Anlegen; doppelte Namen werden abgefangen. Neue Kategorien gehen auch direkt im Formular eines Stücks |
+| Blog `/admin/blog` | Beiträge anlegen (danach zurück zur Liste, neuer Beitrag hervorgehoben), bearbeiten, löschen; Titelbild hochladen, ersetzen, entfernen; Markdown mit Vorschau; Entwurf oder veröffentlicht |
+| Newsletter `/admin/newsletter` | Übersicht aller Newsletter mit Datum und Versandstand („12 von 15 zugestellt“, aktualisiert sich während des Versands); Klick zeigt den Inhalt (`/admin/newsletter/:id`). „+ Neuer Newsletter“ (`/admin/newsletter/neu`): schreiben mit Vorschau, senden mit Rückfrage, danach zurück zur Übersicht |
 | Nachrichten `/admin/nachrichten` | Filter Neu/Beantwortet/Archiv; „Antworten“ öffnet das E-Mail-Programm und markiert als beantwortet; archivieren, löschen |
 | Spenden `/admin/spenden` | Empfänger bearbeiten, hinzufügen, (de)aktivieren, Reihenfolge; Link zur Spendenseite wird geprüft |

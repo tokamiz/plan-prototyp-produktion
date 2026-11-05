@@ -14,7 +14,9 @@ export interface ProductCardData {
   category: { name: string } | null
 }
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+/** headingLevel: h2 direkt unter der Seitenüberschrift (Übersicht), h3 unter einer Abschnittsüberschrift (Startseite) */
+export function ProductCard({ product, headingLevel = 'h3' }: { product: ProductCardData; headingLevel?: 'h2' | 'h3' }) {
+  const Heading = headingLevel
   return (
     <article className="group overflow-hidden rounded-xl border border-line bg-card transition-shadow hover:shadow-md">
       <Link to={`/stuecke/${product.slug}`} className="block focus-visible:outline-offset-0">
@@ -30,7 +32,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <OfferBadge offer={product.offer_type} />
             <StatusBadge status={product.status} />
           </div>
-          <h3 className="text-lg leading-snug font-medium group-hover:text-accent">{product.title}</h3>
+          <Heading className="text-lg leading-snug font-medium group-hover:text-accent">{product.title}</Heading>
           <p className="text-sm text-muted">
             {offerPriceText(product.offer_type, product.price_cents)}
             {product.category && <> · {product.category.name}</>}

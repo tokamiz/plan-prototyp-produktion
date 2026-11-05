@@ -8,6 +8,7 @@ import { useAuth } from '../features/auth/useAuth'
 import { cancelMyOrder, myOrdersQuery, type MyOrder } from '../features/orders/api'
 import { leaveWaitlist, myWaitlistQuery } from '../features/waitlist/api'
 import { errorMessage } from '../lib/errors'
+import { supabase } from '../lib/supabase'
 import { ORDER_STATUS_LABELS, formatDate, formatPrice } from '../lib/format'
 
 /** /konto – nur mit Login (RequireAuth im Router) */
@@ -52,6 +53,15 @@ export function AccountPage() {
         </h2>
         <p className="mt-1 text-sm text-muted">Wird ein Stück wieder frei, bekommst du eine E-Mail.</p>
         <div className="mt-4">{user && <Waitlist userId={user.id} />}</div>
+      </section>
+
+      <section aria-labelledby="newsletter" className="mt-12">
+        <h2 id="newsletter" className="text-2xl font-semibold">
+          Newsletter
+        </h2>
+        <div className="mt-4">
+          <NewsletterSetting />
+        </div>
       </section>
 
       <div className="mt-12 border-t border-line pt-6">
@@ -185,6 +195,49 @@ function OrderCard({ order }: { order: MyOrder }) {
         </div>
       )}
     </li>
+  )
+}
+
+/** Newsletter an- und abbestellen (Adresse des Kontos ist schon bestätigt) */
+function NewsletterSetting() {
+  const queryClient = useQueryClient()
+  const status = useQuery({
+    queryKey: ['me', 'newsletter'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_newsletter_status')
+      if (error) throw error
+      return data
+    },
+  })
+  const toggle = useMutation({
+    mutationFn: async (subscribe: boolean) => {
+      const { data, error } = await supabase.rpc('set_my_newsletter', { p_subscribe: subscribe })
+      if (error) throw error
+      return data
+    },
+    onSuccess: (data) => queryClient.setQueryData(['me', 'newsletter'], data),
+  })
+
+  if (status.isPending) return <Spinner />
+  if (status.isError) return <ErrorMessage error={status.error} retry={() => status.refetch()} />
+  const subscribed = status.data === 'confirmed'
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card p-5">
+      <p>
+        {subscribed
+          ? 'Du bekommst den Newsletter und erfährst als Erstes von neuen Stücken.'
+          : 'Möchtest du erfahren, wenn neue Stücke dazukommen?'}
+      </p>
+      <button
+        onClick={() => toggle.mutate(!subscribed)}
+        disabled={toggle.isPending}
+        className={buttonClass(subscribed ? 'secondary' : 'primary')}
+      >
+        {subscribed ? 'Newsletter abbestellen' : 'Newsletter bestellen'}
+      </button>
+      <FormError>{toggle.isError ? errorMessage(toggle.error) : null}</FormError>
+    </div>
   )
 }
 

@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { buttonClass } from '../components/classes'
 import { FormError, Notice, TextField } from '../components/form'
 import { Container, PageTitle, Spinner } from '../components/ui'
 import { site } from '../content/site'
 import {
-  MIN_PASSWORD_LENGTH,
   forgotPasswordSchema,
   loginSchema,
   newPasswordSchema,
@@ -17,6 +16,7 @@ import {
   type NewPasswordValues,
   type RegisterValues,
 } from '../features/auth/schemas'
+import { PasswordChecklist } from '../features/auth/PasswordChecklist'
 import { safeRedirect, useAuth } from '../features/auth/useAuth'
 import { errorMessage } from '../lib/errors'
 import { supabase } from '../lib/supabase'
@@ -93,7 +93,11 @@ export function RegisterPage() {
   const target = safeRedirect(params.get('weiter'))
   const [serverError, setServerError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
-  const form = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) })
+  const form = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { displayName: '', email: '', password: '', passwordRepeat: '', newsletter: false },
+  })
+  const registerPassword = useWatch({ control: form.control, name: 'password' }) ?? ''
 
   if (loading) return <Container><Spinner /></Container>
   if (user) return <Navigate to={target} replace />
@@ -114,13 +118,14 @@ export function RegisterPage() {
     )
   }
 
-  const onSubmit = form.handleSubmit(async ({ displayName, email, password }) => {
+  const onSubmit = form.handleSubmit(async ({ displayName, email, password, newsletter }) => {
     setServerError(null)
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { display_name: displayName },
+        // newsletter: wird erst wirksam, wenn die E-Mail-Adresse bestätigt ist (Datenbank-Trigger, E68)
+        data: { display_name: displayName, newsletter },
         emailRedirectTo: `${window.location.origin}${target}`,
       },
     })
@@ -135,8 +140,18 @@ export function RegisterPage() {
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <TextField label="Dein Name" autoComplete="name" hint="So sprechen wir dich in E-Mails an." {...form.register('displayName')} error={form.formState.errors.displayName} />
         <TextField label="E-Mail-Adresse" type="email" autoComplete="email" {...form.register('email')} error={form.formState.errors.email} />
-        <TextField label="Passwort" type="password" autoComplete="new-password" hint={`Mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`} {...form.register('password')} error={form.formState.errors.password} />
+        <div>
+          <TextField label="Passwort" type="password" autoComplete="new-password" aria-describedby="passwort-regeln" {...form.register('password')} error={form.formState.errors.password} />
+          <PasswordChecklist id="passwort-regeln" value={registerPassword} />
+        </div>
         <TextField label="Passwort wiederholen" type="password" autoComplete="new-password" {...form.register('passwordRepeat')} error={form.formState.errors.passwordRepeat} />
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" {...form.register('newsletter')} className="mt-0.5 size-4 accent-accent" />
+          <span>
+            Ja, ich möchte den Newsletter bekommen und erfahren, wenn neue Stücke dazukommen. (Freiwillig, jederzeit
+            abbestellbar.)
+          </span>
+        </label>
         <p className="text-xs text-muted">
           Mit der Registrierung speichern wir deinen Namen und deine E-Mail-Adresse, um deine Anfragen zu bearbeiten.
           Mehr dazu in der{' '}
@@ -253,7 +268,8 @@ export function NewPasswordPage() {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
-  const form = useForm<NewPasswordValues>({ resolver: zodResolver(newPasswordSchema) })
+  const form = useForm<NewPasswordValues>({ resolver: zodResolver(newPasswordSchema), defaultValues: { password: '', passwordRepeat: '' } })
+  const newPassword = useWatch({ control: form.control, name: 'password' }) ?? ''
 
   if (loading) return <Container><Spinner /></Container>
 
@@ -281,7 +297,10 @@ export function NewPasswordPage() {
   return (
     <AuthCard title="Neues Passwort">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <TextField label="Neues Passwort" type="password" autoComplete="new-password" hint={`Mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`} {...form.register('password')} error={form.formState.errors.password} />
+        <div>
+          <TextField label="Neues Passwort" type="password" autoComplete="new-password" aria-describedby="passwort-regeln" {...form.register('password')} error={form.formState.errors.password} />
+          <PasswordChecklist id="passwort-regeln" value={newPassword} />
+        </div>
         <TextField label="Passwort wiederholen" type="password" autoComplete="new-password" {...form.register('passwordRepeat')} error={form.formState.errors.passwordRepeat} />
         <FormError>{serverError}</FormError>
         <button type="submit" disabled={form.formState.isSubmitting} className={`${buttonClass()} w-full`}>

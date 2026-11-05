@@ -61,7 +61,7 @@ export function ProductsPage() {
               className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${products.isPlaceholderData ? 'opacity-60' : ''}`}
             >
               {products.data.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} headingLevel="h2" />
               ))}
             </div>
           </>

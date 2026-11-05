@@ -7,12 +7,13 @@ Hier beginnt die Projektdokumentation. Die einzelnen Themen liegen im Ordner
 [Mermaid](https://mermaid.js.org) geschrieben. GitHub stellt sie direkt dar, in
 VS Code geht das mit der Erweiterung *Markdown Preview Mermaid Support*.
 
-**Stand:** 4. November 2026 · **Status:** Konzept fertig, Umsetzung beginnt
+**Stand:** 6. November 2026 · **Status:** Funktional fertig und getestet; als Nächstes Deployment, danach Design und Texte
 
 ## Inhalt
 
 | Dokument | Worum es geht |
 |---|---|
+| [Aufgabe](docs/00-aufgabe.md) | Die originale Aufgabenstellung der App Akademie |
 | [Idee und Anforderungen](docs/01-idee-und-anforderungen.md) | Was wir bauen und welche Anforderungen die Aufgabe stellt |
 | [Entscheidungsprotokoll](docs/02-entscheidungen.md) | Alle Entscheidungen mit Begründung und verworfenen Alternativen |
 | [Recherche: Zero-Cost-Dienste](docs/03-recherche.md) | Vergleich der kostenlosen Dienste, Kosten, Grenzen, Quellen |

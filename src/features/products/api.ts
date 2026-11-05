@@ -62,7 +62,7 @@ export async function fetchProduct(slug: string) {
 export async function fetchCategories() {
   const { data, error } = await supabase
     .from('categories')
-    .select('id, slug, name')
+    .select('id, slug, name, sort_order')
     .order('sort_order')
   if (error) throw error
   return data

@@ -73,7 +73,7 @@ Supabase-CLI läuft über `npx` und muss nicht installiert werden.
 | Admin | `admin@flohmarkt.local` | `flohmarkt-admin` |
 | Kunde | `kunde@flohmarkt.local` | `flohmarkt-kunde` |
 
-Die Test-Konten entstehen aus `supabase/seed.sql` und gibt es nur lokal.
+Die Test-Konten entstehen aus `supabase/seed.sql` und gibt es nur lokal. Ihre Passwörter erfüllen die neuen Passwort-Regeln (E69) nicht – das macht nichts, die Regeln gelten nur beim Festlegen eines neuen Passworts.
 
 ## Edge Functions lokal
 
@@ -123,3 +123,29 @@ select vault.create_secret('<derselbe-langer-zufallswert>', 'outbox_secret');
 - Eigene Domain verbinden
 
 **4. Prüfen:** registrieren (Mail kommt an?), Anfrage senden, Newsletter anmelden, Kontaktformular.
+
+## Automatische Prüfungen (GitHub Actions)
+
+| Workflow | Wann | Was |
+|---|---|---|
+| `ci.yml` | bei jedem Push und Pull Request | **Frontend:** Lint, Tests, Build · **Edge Functions:** `deno check` · **Datenbank:** Supabase in Docker starten, alle Migrationen und Beispieldaten einspielen, pgTAP-Tests |
+| `keep-alive.yml` | alle 3 Tage (und von Hand) | Fragt die Online-Datenbank an, damit Supabase Free nicht pausiert. Braucht die Repository-Secrets `SUPABASE_URL` und `SUPABASE_ANON_KEY` |
+
+Ergebnisse: auf GitHub unter **Actions**. Ein rotes ✗ am Commit heißt: etwas prüfen, bevor es online geht.
+
+> **Keep-Alive und GitHub:** In öffentlichen Repositories pausiert GitHub zeitgesteuerte
+> Workflows nach 60 Tagen ohne Commit und schickt vorher eine E-Mail. Dann unter
+> *Actions → Keep-Alive → Enable workflow* wieder einschalten.
+
+## Qualität (Lighthouse, Produktions-Build)
+
+Gemessen am 05.11.2026 mit Lighthouse 12 auf der Produktions-Version (`npm run build`, `vite preview`):
+
+| Seite | Ladezeit | Barrierefreiheit | Gute Praxis | Suchmaschinen |
+|---|---|---|---|---|
+| `/` | 94 | 100 | 100 | 100 |
+| `/stuecke` | 92 | 100 | 100 | 100 |
+| `/stuecke/:slug` | 90 | 100 | 100 | 100 |
+| `/kontakt` | 93 | 100 | 100 | 100 |
+
+Cloudflare Pages liefert die Seite zusätzlich komprimiert über ein weltweites Netz aus; online sind die Ladezeiten eher besser.
