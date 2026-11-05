@@ -49,6 +49,34 @@ export const router = createBrowserRouter([
       { path: '/news/:slug', lazy: async () => ({ Component: (await import('./pages/NewsPages')).PostPage }) },
       { path: '/impressum', lazy: async () => ({ Component: (await import('./pages/LegalPages')).ImpressumPage }) },
       { path: '/datenschutz', lazy: async () => ({ Component: (await import('./pages/LegalPages')).DatenschutzPage }) },
+      {
+        // Admin-Bereich: nur Rolle admin (zusätzlich geschützt durch RLS in der Datenbank)
+        path: '/admin',
+        lazy: async () => {
+          const { AdminLayout } = await import('./features/admin/AdminLayout')
+          return { Component: () => <RequireAuth admin><AdminLayout /></RequireAuth> }
+        },
+        children: [
+          { index: true, lazy: async () => ({ Component: (await import('./pages/admin/AdminDashboardPage')).AdminDashboardPage }) },
+          { path: 'anfragen', lazy: async () => ({ Component: (await import('./pages/admin/AdminOrdersPage')).AdminOrdersPage }) },
+          { path: 'stuecke', lazy: async () => ({ Component: (await import('./pages/admin/AdminProductsPage')).AdminProductsPage }) },
+          {
+            path: 'stuecke/:id',
+            lazy: async () => ({ Component: (await import('./pages/admin/AdminProductEditPage')).AdminProductEditPage }),
+          },
+          { path: 'blog', lazy: async () => ({ Component: (await import('./pages/admin/AdminPostsPage')).AdminPostsPage }) },
+          { path: 'blog/:id', lazy: async () => ({ Component: (await import('./pages/admin/AdminPostEditPage')).AdminPostEditPage }) },
+          {
+            path: 'newsletter',
+            lazy: async () => ({ Component: (await import('./pages/admin/AdminNewsletterPage')).AdminNewsletterPage }),
+          },
+          {
+            path: 'nachrichten',
+            lazy: async () => ({ Component: (await import('./pages/admin/AdminMessagesPage')).AdminMessagesPage }),
+          },
+          { path: 'spenden', lazy: async () => ({ Component: (await import('./pages/admin/AdminDonationsPage')).AdminDonationsPage }) },
+        ],
+      },
       { path: '*', Component: () => <NotFoundPage /> },
     ],
   },

@@ -33,6 +33,9 @@ const DB_MESSAGES: Record<string, string> = {
   rate_limited: 'Du hast gerade schon mehrere Nachrichten geschickt. Bitte versuche es in einer Stunde noch einmal.',
   forbidden: 'Dafür fehlen dir die Rechte.',
   no_subscribers: 'Es gibt noch keine bestätigten Abonnenten.',
+  // Admin-Bereich
+  invalid_image: 'Bitte wähle eine Bilddatei aus (JPG, PNG, WebP, HEIC).',
+  image_convert_failed: 'Das Bild konnte nicht verarbeitet werden. Versuche es bitte mit einem anderen Foto.',
 }
 
 const FALLBACK = 'Da ist etwas schiefgelaufen. Bitte versuche es noch einmal.'

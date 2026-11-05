@@ -295,7 +295,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "claim_outbox":
+            "admin_user_emails":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "email": string,"id": string
+            }[]
+                           },
+"claim_outbox":
 { Args: { "p_daily_limit": number,"p_ids"?: (string)[],"p_limit": number }; Returns: {
               "attempts": number,
 "claimed_at": string | null,

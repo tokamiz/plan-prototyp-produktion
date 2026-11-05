@@ -24,7 +24,7 @@ function mobileNavClass({ isActive }: { isActive: boolean }) {
 
 export function Layout() {
   const cartItems = useCart()
-  const { user, loading } = useAuth()
+  const { user, loading, isAdmin } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -58,6 +58,11 @@ export function Layout() {
                 {item.label}
               </NavLink>
             ))}
+            {isAdmin && (
+              <NavLink to="/admin" className={navClass}>
+                Verwaltung
+              </NavLink>
+            )}
             {cartLink}
             {/* Platz immer reservieren (gleich breit für „Anmelden“ und „Mein Konto“),
                 damit die anderen Punkte beim Laden nicht nachrutschen */}
@@ -96,6 +101,11 @@ export function Layout() {
                   {item.label}
                 </NavLink>
               ))}
+              {isAdmin && (
+                <NavLink to="/admin" onClick={closeMenu} className={mobileNavClass}>
+                  Verwaltung
+                </NavLink>
+              )}
               {accountLink && (
                 <NavLink to={accountLink.to} onClick={closeMenu} className={mobileNavClass}>
                   {accountLink.label}

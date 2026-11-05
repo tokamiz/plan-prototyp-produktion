@@ -4,6 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(6);
 
+-- Mit leerem Postausgang beginnen (lokal liegen evtl. schon verschickte Mails darin).
+-- Alles läuft in einer Transaktion und wird am Ende zurückgerollt.
+delete from public.email_outbox;
+
 create function pg_temp.pid(p_slug text) returns uuid language sql as
   $$ select id from public.products where slug = p_slug $$;
 create function pg_temp.mails(p_kind text) returns bigint language sql as

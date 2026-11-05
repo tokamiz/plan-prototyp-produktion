@@ -12,7 +12,7 @@ import { ORDER_STATUS_LABELS, formatDate, formatPrice } from '../lib/format'
 
 /** /konto – nur mit Login (RequireAuth im Router) */
 export function AccountPage() {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, isAdmin, signOut } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const notice = (location.state as { notice?: string } | null)?.notice
@@ -21,6 +21,17 @@ export function AccountPage() {
     <Container className="max-w-3xl">
       <title>{`Mein Konto · ${site.name}`}</title>
       <PageTitle lead={user?.email}>Hallo {profile?.display_name || 'du'}!</PageTitle>
+
+      {isAdmin && (
+        <div className="mb-8">
+          <Notice>
+            Du bist Admin.{' '}
+            <Link to="/admin" className="font-medium text-accent underline">
+              Zur Verwaltung
+            </Link>
+          </Notice>
+        </div>
+      )}
 
       {notice && (
         <div className="mb-8">

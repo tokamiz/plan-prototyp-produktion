@@ -87,14 +87,15 @@ flowchart LR
 | `vergeben` | `ja` = vergebene Stücke einblenden |
 | `sortierung` | `neueste` (Standard), `preis-auf`, `preis-ab`, `name` |
 
-**Admin**
+**Admin** (`/admin`, nur Rolle `admin`; in der Kopfzeile erscheint dann „Verwaltung“)
 
 | Bereich | Funktionen |
 |---|---|
-| Übersicht | Zahl der Abonnenten, offene Anfragen, neue Nachrichten, Stücke je Angebotsart und Status |
-| Stücke | Anlegen, bearbeiten, löschen, Bilder hochladen, Angebotsart und Status ändern; genaue Zahl der Wartenden bei reservierten Stücken |
-| Blog | Artikel anlegen und löschen, Titelbild hochladen |
-| Anfragen | Bestätigen, abschließen (→ `given`), stornieren (→ wieder `available`); Abholfrist sehen und verlängern („+7 Tage“); Anfragen mit bald ablaufender Frist hervorgehoben |
-| Spenden-Empfänger | Organisationen anlegen, bearbeiten, deaktivieren; Text für „Direkt an uns“ |
-| Newsletter | Verfassen, Vorschau, an alle bestätigten Abonnenten senden, Verlauf |
-| Nachrichten | Liste mit Filter (neu, beantwortet, archiviert), Nachricht lesen, „Antworten“ öffnet das E-Mail-Programm, Status ändern, löschen |
+| Übersicht `/admin` | Neue Anfragen, bald ablaufende Fristen, neue Nachrichten, Abonnenten; Stücke je Angebotsart und Status; Wartelisten; Warnung bei Mails, die nicht rausgingen |
+| Anfragen `/admin/anfragen` | Filter Offen/Abgeholt/Storniert/Alle; Name, E-Mail, Telefon, Stücke, Beträge, Spenden-Empfänger, Nachricht; bestätigen, „Abgeholt“, stornieren, Frist +7 Tage; Fristen unter 2 Tagen hervorgehoben, dringendste zuerst |
+| Stücke `/admin/stuecke` | Liste mit Suche, Fotos und Zahl der Wartenden; anlegen, bearbeiten, löschen (inkl. Fotos); Preis/Richtwert je Angebotsart; Status „vergeben“ von Hand (z. B. außerhalb der Website weitergegeben) |
+| Fotos (im Stück) | Mehrere auf einmal hochladen, im Browser auf max. 1600 px verkleinert und als WebP gespeichert; Reihenfolge ändern, Beschreibung für Screenreader, löschen |
+| Blog `/admin/blog` | Beiträge anlegen, bearbeiten, löschen; Titelbild hochladen, ersetzen, entfernen; Markdown mit Vorschau; Entwurf oder veröffentlicht |
+| Newsletter `/admin/newsletter` | Schreiben mit Vorschau, Senden mit Rückfrage; Verlauf mit Versandstand („12 von 15 zugestellt“) |
+| Nachrichten `/admin/nachrichten` | Filter Neu/Beantwortet/Archiv; „Antworten“ öffnet das E-Mail-Programm und markiert als beantwortet; archivieren, löschen |
+| Spenden `/admin/spenden` | Empfänger bearbeiten, hinzufügen, (de)aktivieren, Reihenfolge; Link zur Spendenseite wird geprüft |

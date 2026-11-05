@@ -10,9 +10,10 @@ insert into public.email_outbox (kind, recipient, created_at) values
   ('newsletter', 'b@example.com', now() - interval '2 minutes'),
   ('newsletter_confirm', 'c@example.com', now() - interval '1 minute');
 
+-- Bei Limit 2: die Bestätigung (trotz jüngstem Datum) und der älteste Newsletter
 select is(
-  (select array_agg(recipient) from public.claim_outbox(2, 300)),
-  array['c@example.com', 'a@example.com'],
+  (select array_agg(recipient order by recipient) from public.claim_outbox(2, 300)),
+  array['a@example.com', 'c@example.com'],
   'Bestätigungen vor Newslettern, sonst nach Alter');
 
 select is((select count(*) from public.claim_outbox(10, 300)), 1::bigint,

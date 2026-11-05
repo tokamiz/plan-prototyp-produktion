@@ -84,7 +84,7 @@ als Werkzeug, nicht auf einem Server.
 | contact_messages | anlegen nur über Edge Function `contact-submit` | wie Gäste | lesen, Status ändern, löschen |
 | waitlist_entries | – | eigene lesen und löschen; eintragen nur über `join_waitlist` | alles lesen und löschen |
 | email_outbox | – | – | lesen; schreiben nur Trigger und Edge Function |
-| Storage `images` | lesen | lesen | hochladen, löschen |
+| Storage `images` | lesen (öffentliche Adresse) | lesen (öffentliche Adresse) | über die API auflisten, hochladen, löschen |
 
 - **Protected Route** im Frontend: `/admin` ist nur mit Rolle `admin` sichtbar. Das ist Bedienkomfort, keine Sicherheit.
 - **Row Level Security** auf dem Server: Das ist die eigentliche Sicherheit. Auch wer die API direkt aufruft, kommt nicht an fremde Daten.
