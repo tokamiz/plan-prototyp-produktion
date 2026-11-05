@@ -55,7 +55,7 @@ flowchart LR
 
 | Bedienelement | Möglichkeiten | Standard |
 |---|---|---|
-| **Suche** | Freitext in Titel und Beschreibung, Groß-/Kleinschreibung egal | leer |
+| **Suche** | Freitext in Titel und Beschreibung, Groß-/Kleinschreibung egal. Jedes Wort wird einzeln gesucht: „märchen buch“ findet „Märchenbuch“ | leer |
 | **Kategorie** | alle Kategorien aus der Datenbank | alle |
 | **Angebotsart** | Verkauf, Gegen Spende, Geschenk | alle |
 | **Status** | verfügbar, reserviert; „Bereits vergeben anzeigen“ blendet vergebene Stücke ein | verfügbar und reserviert |

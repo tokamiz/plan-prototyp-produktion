@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -9,5 +10,9 @@ if (!url || !anonKey) {
   )
 }
 
-/** Einziger Supabase-Client der App. Der anon-Key ist öffentlich; Schutz kommt über Row Level Security. */
-export const supabase = createClient(url, anonKey)
+/**
+ * Einziger Supabase-Client der App.
+ * Der anon-Key ist öffentlich; geschützt wird über Row Level Security.
+ * Typen kommen aus `npm run db:types` (src/lib/database.types.ts).
+ */
+export const supabase = createClient<Database>(url, anonKey)

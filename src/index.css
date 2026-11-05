@@ -1,1 +1,66 @@
+/* Schrift für Überschriften liegt lokal im Projekt (kein Google-Fonts-Abruf, DSGVO) */
+@import '@fontsource-variable/fraunces';
 @import 'tailwindcss';
+
+@theme {
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Farben – warm und ruhig, Kontraste nach WCAG AA */
+  --color-paper: #fbf7f0;
+  --color-card: #ffffff;
+  --color-ink: #2b2723;
+  --color-muted: #6b625a;
+  --color-line: #e7ddd0;
+  --color-accent: #a64b2a;
+  --color-accent-dark: #86391d;
+
+  /* Angebotsarten */
+  --color-sale: #a64b2a;
+  --color-sale-soft: #f6e4dc;
+  --color-donation: #6a4c93;
+  --color-donation-soft: #ece5f5;
+  --color-gift: #2f6b45;
+  --color-gift-soft: #e0efe4;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display;
+}
+
+/* Darstellung von Blog-Beiträgen (Markdown) */
+.prose-flohmarkt {
+  @apply space-y-4 text-lg leading-relaxed text-ink/90;
+
+  & h2 {
+    @apply pt-4 text-2xl font-semibold text-ink;
+  }
+  & h3 {
+    @apply pt-2 text-xl font-semibold text-ink;
+  }
+  & ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+  & ol {
+    @apply list-decimal space-y-1 pl-6;
+  }
+  & a {
+    @apply text-accent underline;
+  }
+  & blockquote {
+    @apply border-l-4 border-line pl-4 italic;
+  }
+  & strong {
+    @apply font-semibold text-ink;
+  }
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-accent;
+}
