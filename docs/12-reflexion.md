@@ -14,9 +14,9 @@ Das Tool hat aber nicht nur einen emotionalen Aspekt, sondern könnte auch enorm
 
 KI kann bei Recherchen und der technischen Umsetzung gut unterstützen. Es hätte mich viel Zeit gekostet, die Bedingungen der verschiedenen Dienstanbieter selbst zu lesen und zu vergleichen. 
 Ich habe die Idee, den Workflow und die Logik ausführlich dargelegt. KI versteht jedoch nicht immer die menschliche Wahrnehmung und alternative Szenarien. Zum Beispiel, dass man vergisst, seinen Gegenstand abzuholen, oder es sich anders überlegt. Ich habe vorgeschlagen, eine Warteliste zu implementieren. Im Bereich der Verwaltung habe ich ihn gebeten, nach dem Einfügen eines Artikels automatisch in die Übersicht zu springen.
-Ich habe ständig kontrolliert, getestet und Hinweise gegeben. KI ist ein sehr schnelles Werkzeug. Die Richtung muss jedoch meistens von Menschen vorgegeben werden. Ein kleines Projekt kann von einer Person umgesetzt werden. Bei großen Projekten ist es sinnvoller, ein erfahrenes Team in die professionelle Planung zu involvieren, um ein gutes Konzept zu entwickeln.
+Ich habe ständig kontrolliert, getestet und Hinweise gegeben. KI ist ein sehr schnelles Werkzeug. Die Richtung muss jedoch meistens von Menschen vorgegeben werden. Ein kleines Projekt kann von einer Person mit einer KI-Unterstützung umgesetzt werden. Bei großen Projekten ist es sinnvoller, ein erfahrenes Team in die professionelle Planung zu involvieren, um ein gutes Konzept zu entwickeln.
 
-Die Frage des Deployments wurde betrachtet und alles wurde vorbereitet. Das Ziel war jedoch zunächst, alles lokal zu entwickeln und zu testen, um anschließend reibungslos die Produkte der Dienstanbieter nutzen zu können.
+Die Frage des Deployments wurde betrachtet und alles (z. B. Supabase-Projekt, Hosting-Anbieter, Umgebungsvariablen) wurde vorbereitet. Das Ziel war jedoch zunächst, alles lokal zu entwickeln und zu testen, um es anschließend ohne große Änderungen bei den Dienstanbietern veröffentlichen zu können.
 
 ## Kann man damit eine ganze Agentur ersetzen?
 
