@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { buttonClass } from '../components/classes'
+import { ConfirmButton } from '../components/ConfirmButton'
 import { FormError, Notice } from '../components/form'
 import { Container, EmptyState, ErrorMessage, OfferBadge, PageTitle, Spinner, StatusBadge } from '../components/ui'
 import { site } from '../content/site'
@@ -180,17 +181,16 @@ function OrderCard({ order }: { order: MyOrder }) {
 
       {order.status === 'requested' && (
         <div className="mt-4">
-          <button
-            onClick={() => {
-              if (window.confirm('Möchtest du diese Anfrage wirklich stornieren? Die Stücke werden wieder freigegeben.')) {
-                cancel.mutate()
-              }
-            }}
+          <ConfirmButton
+            question="Anfrage wirklich stornieren? Die Stücke werden wieder freigegeben."
+            confirmLabel="Ja, stornieren"
+            danger
+            onConfirm={() => cancel.mutate()}
             disabled={cancel.isPending}
             className="text-sm font-medium text-muted underline hover:text-accent"
           >
             Anfrage stornieren
-          </button>
+          </ConfirmButton>
           <FormError>{cancel.isError ? errorMessage(cancel.error) : null}</FormError>
         </div>
       )}

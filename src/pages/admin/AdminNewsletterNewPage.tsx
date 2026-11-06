@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import Markdown from 'react-markdown'
 import { Link, useNavigate } from 'react-router'
 import { buttonClass } from '../../components/classes'
+import { ConfirmBox } from '../../components/ConfirmButton'
 import { FormError, TextAreaField, TextField } from '../../components/form'
 import { fetchDashboard } from '../../features/admin/api'
 import { createdState } from '../../features/admin/createdNotice'
@@ -18,6 +19,8 @@ export function AdminNewsletterNewPage() {
   const queryClient = useQueryClient()
   const stats = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: fetchDashboard })
   const [preview, setPreview] = useState(false)
+  // Werte, die nach der Rückfrage verschickt werden (null = keine Rückfrage offen)
+  const [pending, setPending] = useState<NewsletterFormValues | null>(null)
   const form = useForm<NewsletterFormValues>({ resolver: zodResolver(newsletterSchema), defaultValues: { subject: '', content: '' } })
   const errors = form.formState.errors
   const content = useWatch({ control: form.control, name: 'content' })
@@ -34,9 +37,7 @@ export function AdminNewsletterNewPage() {
 
   return (
     <form
-      onSubmit={form.handleSubmit((values) => {
-        if (window.confirm(`Newsletter jetzt an ${recipients} Abonnenten senden?`)) send.mutate(values)
-      })}
+      onSubmit={form.handleSubmit((values) => setPending(values))}
       noValidate
       className="max-w-3xl space-y-4"
     >
@@ -70,9 +71,22 @@ export function AdminNewsletterNewPage() {
         )}
       </div>
       <FormError>{send.isError ? errorMessage(send.error) : null}</FormError>
-      <button type="submit" disabled={send.isPending || stats.isPending || recipients === 0} className={buttonClass()}>
-        {send.isPending ? 'Wird gesendet …' : 'Newsletter senden'}
-      </button>
+      {pending ? (
+        <ConfirmBox
+          question={`Newsletter jetzt an ${recipients} Abonnenten senden?`}
+          confirmLabel={send.isPending ? 'Wird gesendet …' : 'Ja, senden'}
+          busy={send.isPending}
+          onConfirm={() => send.mutate(pending)}
+          onCancel={() => setPending(null)}
+        />
+      ) : (
+        <button type="submit" disabled={stats.isPending || recipients === 0} className={buttonClass()}>
+          Newsletter senden
+        </button>
+      )}
+      {recipients === 0 && stats.isSuccess && (
+        <p className="text-sm text-muted">Es gibt noch keine bestätigten Abonnenten.</p>
+      )}
     </form>
   )
 }

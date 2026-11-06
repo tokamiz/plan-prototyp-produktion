@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { buttonClass, fieldClass } from '../../components/classes'
+import { ConfirmButton } from '../../components/ConfirmButton'
 import { FormError } from '../../components/form'
 import { SelectField } from '../../components/SelectField'
 import { ErrorMessage, Spinner } from '../../components/ui'
@@ -162,20 +163,22 @@ function CategoryForm({
         </button>
         {saved && !changed && <span className="text-sm text-gift">✓ Gespeichert</span>}
         {category && (
-          <button
-            type="button"
-            disabled={del.isPending}
-            onClick={() =>
-              window.confirm(
+          <span className="ml-auto">
+            <ConfirmButton
+              question={
                 used > 0
-                  ? `„${category.name}“ löschen? ${used} ${used === 1 ? 'Stück ist' : 'Stücke sind'} danach ohne Kategorie.`
-                  : `„${category.name}“ löschen?`,
-              ) && del.mutate()
-            }
-            className="ml-auto text-sm text-muted underline hover:text-red-700"
-          >
-            Kategorie löschen
-          </button>
+                  ? `Löschen? ${used} ${used === 1 ? 'Stück ist' : 'Stücke sind'} danach ohne Kategorie.`
+                  : `„${category.name}“ löschen?`
+              }
+              confirmLabel="Ja, löschen"
+              danger
+              onConfirm={() => del.mutate()}
+              disabled={del.isPending}
+              className="text-sm text-muted underline hover:text-red-700"
+            >
+              Kategorie löschen
+            </ConfirmButton>
+          </span>
         )}
       </div>
     </form>

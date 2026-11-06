@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { buttonClass, fieldClass } from '../../components/classes'
+import { ConfirmButton } from '../../components/ConfirmButton'
 import { FormError, Notice, TextAreaField, TextField } from '../../components/form'
 import { SelectField } from '../../components/SelectField'
 import { ErrorMessage, Spinner } from '../../components/ui'
@@ -379,14 +380,16 @@ function Photos({
                       →
                     </button>
                   </span>
-                  <button
-                    type="button"
+                  <ConfirmButton
+                    question="Foto löschen?"
+                    confirmLabel="Ja"
+                    danger
+                    onConfirm={() => remove.mutate(image)}
                     disabled={remove.isPending}
-                    onClick={() => window.confirm('Dieses Foto löschen?') && remove.mutate(image)}
                     className="text-muted hover:text-red-700"
                   >
                     Löschen
-                  </button>
+                  </ConfirmButton>
                 </div>
               </div>
             </li>
@@ -434,14 +437,18 @@ function DangerZone({ product }: { product: Product }) {
         Löscht das Stück und seine Fotos. Bisherige Anfragen bleiben mit dem Titel erhalten.
         {product.status === 'reserved' && ' Achtung: Das Stück ist gerade reserviert.'}
       </p>
-      <button
-        type="button"
-        disabled={del.isPending}
-        onClick={() => window.confirm(`„${product.title}“ wirklich löschen?`) && del.mutate()}
-        className="mt-3 rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50"
-      >
-        Endgültig löschen
-      </button>
+      <div className="mt-3">
+        <ConfirmButton
+          question={`„${product.title}“ wirklich löschen?`}
+          confirmLabel="Ja, löschen"
+          danger
+          onConfirm={() => del.mutate()}
+          disabled={del.isPending}
+          className="rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50"
+        >
+          Endgültig löschen
+        </ConfirmButton>
+      </div>
       <FormError>{del.isError ? errorMessage(del.error) : null}</FormError>
     </section>
   )

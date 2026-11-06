@@ -32,11 +32,23 @@ export function Layout() {
   const [expectSignedIn] = useState(hasStoredSession)
 
   const accountLink = loading ? null : { to: user ? '/konto' : '/login', label: user ? 'Mein Konto' : 'Anmelden' }
+  // Korb: am Handy nur Symbol mit Anzahl, ab Tablet-Breite Symbol + „Korb“ (E76)
   const cartLink = (
-    <NavLink to="/korb" onClick={closeMenu} className={navClass} aria-label={`Korb, ${cartItems.length === 1 ? '1 Stück' : `${cartItems.length} Stücke`}`}>
-      Korb
+    <NavLink
+      to="/korb"
+      onClick={closeMenu}
+      className={(state) => `${navClass(state)} relative inline-flex items-center gap-1.5 max-md:px-2`}
+      aria-label={`Korb, ${cartItems.length === 1 ? '1 Stück' : `${cartItems.length} Stücke`}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" />
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      </svg>
+      <span className="hidden md:inline">Korb</span>
       {cartItems.length > 0 && (
-        <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs text-white">{cartItems.length}</span>
+        <span className="absolute -top-0.5 right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-[11px] leading-4.5 font-semibold text-white md:static md:min-w-0 md:px-1.5 md:py-0.5 md:text-xs md:leading-none">
+          {cartItems.length}
+        </span>
       )}
     </NavLink>
   )
@@ -49,7 +61,7 @@ export function Layout() {
 
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
         <Container className="flex items-center justify-between gap-4 py-3">
-          <Link to="/" onClick={closeMenu} className="font-display text-xl font-semibold text-ink hover:text-accent">
+          <Link to="/" onClick={closeMenu} className="font-display text-base leading-tight font-semibold text-ink hover:text-accent sm:text-xl">
             {site.name}
           </Link>
 
@@ -82,7 +94,7 @@ export function Layout() {
           </nav>
 
           {/* Schmale Bildschirme: Korb immer sichtbar, Rest im aufklappbaren Menü */}
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-0.5 md:hidden">
             {cartLink}
             {user && !loading && <AccountMenu onNavigate={closeMenu} />}
             <button
@@ -90,7 +102,7 @@ export function Layout() {
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="rounded-full p-2 text-ink hover:text-accent"
+              className="rounded-full p-1.5 text-ink hover:text-accent"
             >
               <span className="sr-only">{menuOpen ? 'Menü schließen' : 'Menü öffnen'}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { buttonClass } from '../../components/classes'
+import { ConfirmButton } from '../../components/ConfirmButton'
 import { FormError } from '../../components/form'
 import { EmptyState, ErrorMessage, OfferBadge, Spinner } from '../../components/ui'
 import { extendPickup, fetchAdminOrders, setOrderStatus, type AdminOrder, type OrderStatus } from '../../features/admin/api'
@@ -162,16 +163,16 @@ function OrderCard({ order, now }: { order: AdminOrder; now: number }) {
           <button disabled={busy} onClick={() => extend.mutate()} className={buttonClass('secondary')}>
             Frist +7 Tage
           </button>
-          <button
+          <ConfirmButton
+            question="Stornieren? Die Stücke werden frei, die Person bekommt eine E-Mail."
+            confirmLabel="Ja, stornieren"
+            danger
+            onConfirm={() => status.mutate('cancelled')}
             disabled={busy}
-            onClick={() =>
-              window.confirm('Anfrage stornieren? Die Stücke werden wieder freigegeben und die Person bekommt eine E-Mail.') &&
-              status.mutate('cancelled')
-            }
             className="rounded-full px-4 py-2 text-sm text-muted underline hover:text-red-700"
           >
             Stornieren
-          </button>
+          </ConfirmButton>
         </div>
       )}
       <FormError>{status.isError || extend.isError ? errorMessage(status.error ?? extend.error) : null}</FormError>

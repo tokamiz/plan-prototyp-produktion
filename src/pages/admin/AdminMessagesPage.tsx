@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { buttonClass } from '../../components/classes'
+import { ConfirmButton } from '../../components/ConfirmButton'
 import { EmptyState, ErrorMessage, Spinner } from '../../components/ui'
 import { deleteMessage, fetchMessages, setMessageStatus, type MessageStatus } from '../../features/admin/api'
 import { formatDate } from '../../lib/format'
@@ -88,12 +89,15 @@ export function AdminMessagesPage() {
                     Archivieren
                   </button>
                 )}
-                <button
-                  onClick={() => window.confirm('Diese Nachricht endgültig löschen?') && del.mutate(m.id)}
+                <ConfirmButton
+                  question="Nachricht endgültig löschen?"
+                  confirmLabel="Ja, löschen"
+                  danger
+                  onConfirm={() => del.mutate(m.id)}
                   className="px-3 text-sm text-muted underline hover:text-red-700"
                 >
                   Löschen
-                </button>
+                </ConfirmButton>
               </div>
             </li>
           ))}

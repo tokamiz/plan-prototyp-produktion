@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import Markdown from 'react-markdown'
 import { Link, useNavigate, useParams } from 'react-router'
 import { buttonClass } from '../../components/classes'
+import { ConfirmButton } from '../../components/ConfirmButton'
 import { FormError, Notice, TextAreaField, TextField } from '../../components/form'
 import { ErrorMessage, Spinner } from '../../components/ui'
 import { deletePost, fetchAdminPost, savePost } from '../../features/admin/api'
@@ -177,14 +178,18 @@ function PostForm({ post }: { post: Post | null }) {
       {post && (
         <section className="mt-10 rounded-xl border border-red-200 p-5">
           <h3 className="text-lg font-semibold">Beitrag löschen</h3>
-          <button
-            type="button"
-            disabled={del.isPending}
-            onClick={() => window.confirm(`„${post.title}“ wirklich löschen?`) && del.mutate()}
-            className="mt-3 rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50"
-          >
-            Endgültig löschen
-          </button>
+          <div className="mt-3">
+            <ConfirmButton
+              question={`„${post.title}“ wirklich löschen?`}
+              confirmLabel="Ja, löschen"
+              danger
+              onConfirm={() => del.mutate()}
+              disabled={del.isPending}
+              className="rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50"
+            >
+              Endgültig löschen
+            </ConfirmButton>
+          </div>
           <FormError>{del.isError ? errorMessage(del.error) : null}</FormError>
         </section>
       )}

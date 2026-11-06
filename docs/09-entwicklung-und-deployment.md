@@ -40,6 +40,12 @@ flowchart LR
 **Voraussetzungen lokal:** Node.js, Docker Desktop oder OrbStack. Die
 Supabase-CLI läuft über `npx` und muss nicht installiert werden.
 
+## Handy-Ansicht testen
+
+Ein Browserfenster lässt sich am Mac nicht schmaler als etwa 500 px ziehen – Handys sind 360–430 px breit.
+- **Chrome:** `⌘ ⌥ I` (Entwicklertools), dann `⌘ ⇧ M` und oben ein Gerät wählen (z. B. iPhone 14)
+- **Safari:** *Entwickler → Responsive Design-Modus* (Menü „Entwickler“ unter *Einstellungen → Erweitert* einschalten)
+
 ## Befehle
 
 | Befehl | Was er tut |

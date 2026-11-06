@@ -25,6 +25,7 @@ VS Code geht das mit der Erweiterung *Markdown Preview Mermaid Support*.
 | [Lokale Entwicklung und Deployment](docs/09-entwicklung-und-deployment.md) | Lokal entwickeln mit Docker, online bringen |
 | [Rechtliche Hinweise](docs/10-rechtliches.md) | Privatverkauf, Spenden, Newsletter, Pflichtseiten |
 | [Erweiterungen und Zeitplan](docs/11-erweiterungen-und-zeitplan.md) | Spätere Ausbaustufen und der Zwei-Wochen-Plan |
+| [Reflexion](docs/12-reflexion.md) | Abschluss-Reflexion: Gedanken zum Projekt und zur Frage, ob KI eine Agentur ersetzt |
 
 ## Kurz zusammengefasst
 
