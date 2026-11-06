@@ -35,17 +35,15 @@ export function AdminCategoriesPage() {
         lege eine neue an, wenn keine passt.
       </p>
 
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Kategorie</span>
-        <SelectField value={current ? current.id : NEW} onChange={(e) => setSelected(e.target.value)}>
-          {list.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} ({count(c)})
-            </option>
-          ))}
-          <option value={NEW}>+ Neue Kategorie anlegen</option>
-        </SelectField>
-      </label>
+      <SelectField
+        label="Kategorie"
+        value={current ? current.id : NEW}
+        onChange={setSelected}
+        options={[
+          ...list.map((c) => ({ value: c.id, label: `${c.name} (${count(c)})` })),
+          { value: NEW, label: '+ Neue Kategorie anlegen' },
+        ]}
+      />
 
       <CategoryForm
         // neuer Schlüssel = Formular mit den Werten der gewählten Kategorie neu aufbauen

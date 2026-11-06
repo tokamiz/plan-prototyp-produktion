@@ -4,6 +4,7 @@ import { OFFER_LABELS } from '../../lib/format'
 import type { OfferType } from '../../lib/types'
 import { DEFAULT_FILTERS, SORT_OPTIONS, hasActiveFilters, type ProductFilters, type SortKey } from './filters'
 
+const filterLabelClass = 'mb-1.5 block text-xs font-medium text-muted'
 
 export function FilterBar({
   filters,
@@ -22,7 +23,7 @@ export function FilterBar({
       className="grid gap-3 rounded-xl border border-line bg-card/60 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]"
     >
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-muted">Suche</span>
+        <span className={filterLabelClass}>Suche</span>
         <input
           type="search"
           value={filters.search}
@@ -33,49 +34,35 @@ export function FilterBar({
         />
       </label>
 
-      <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-muted">Kategorie</span>
-        <SelectField
-          value={filters.category ?? ''}
-          onChange={(e) => onChange({ ...filters, category: e.target.value || null })}
-        >
-          <option value="">Alle Kategorien</option>
-          {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </SelectField>
-      </label>
+      <SelectField
+        label="Kategorie"
+        labelClassName={filterLabelClass}
+        value={filters.category ?? ''}
+        onChange={(value) => onChange({ ...filters, category: value || null })}
+        options={[
+          { value: '', label: 'Alle Kategorien' },
+          ...categories.map((c) => ({ value: c.slug, label: c.name })),
+        ]}
+      />
 
-      <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-muted">Angebotsart</span>
-        <SelectField
-          value={filters.offer ?? ''}
-          onChange={(e) => onChange({ ...filters, offer: (e.target.value || null) as OfferType | null })}
-        >
-          <option value="">Alle Angebote</option>
-          {(Object.keys(OFFER_LABELS) as OfferType[]).map((offer) => (
-            <option key={offer} value={offer}>
-              {OFFER_LABELS[offer]}
-            </option>
-          ))}
-        </SelectField>
-      </label>
+      <SelectField
+        label="Angebotsart"
+        labelClassName={filterLabelClass}
+        value={filters.offer ?? ''}
+        onChange={(value) => onChange({ ...filters, offer: (value || null) as OfferType | null })}
+        options={[
+          { value: '', label: 'Alle Angebote' },
+          ...(Object.keys(OFFER_LABELS) as OfferType[]).map((offer) => ({ value: offer, label: OFFER_LABELS[offer] })),
+        ]}
+      />
 
-      <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-muted">Sortierung</span>
-        <SelectField
-          value={filters.sort}
-          onChange={(e) => onChange({ ...filters, sort: e.target.value as SortKey })}
-        >
-          {Object.entries(SORT_OPTIONS).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-      </label>
+      <SelectField
+        label="Sortierung"
+        labelClassName={filterLabelClass}
+        value={filters.sort}
+        onChange={(value) => onChange({ ...filters, sort: value as SortKey })}
+        options={Object.entries(SORT_OPTIONS).map(([key, label]) => ({ value: key, label }))}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2 lg:col-span-4">
         <label className="flex items-center gap-2 text-sm">

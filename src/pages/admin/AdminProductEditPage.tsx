@@ -80,6 +80,11 @@ function ProductForm({ product }: { product: Product | null }) {
   // Kategorie als gesteuertes Feld: so zeigt die Auswahl eine eben angelegte Kategorie zuverlässig an
   form.register('category_id')
   const categoryId = useWatch({ control: form.control, name: 'category_id' })
+  // Zustand und Status ebenso gesteuert (eigenes Auswahlmenü statt <select>)
+  form.register('condition')
+  form.register('status')
+  const condition = useWatch({ control: form.control, name: 'condition' })
+  const status = useWatch({ control: form.control, name: 'status' })
   // null = Eingabefeld zu; Text = neue Kategorie wird gerade eingegeben
   const [newCategory, setNewCategory] = useState<string | null>(null)
   const createCategory = useMutation({
@@ -140,25 +145,23 @@ function ProductForm({ product }: { product: Product | null }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium">Kategorie</span>
-            <SelectField
-              value={newCategory !== null ? NEW_CATEGORY : categoryId}
-              onChange={(e) => {
-                // Letzter Eintrag „+ Neue Kategorie …“ öffnet das Eingabefeld darunter
-                if (e.target.value === NEW_CATEGORY) setNewCategory('')
-                else form.setValue('category_id', e.target.value, { shouldDirty: true })
-              }}
-            >
-              <option value="">– ohne –</option>
-              {categories.data?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-              <option value={NEW_CATEGORY}>+ Neue Kategorie …</option>
-            </SelectField>
-          </label>
+          <SelectField
+            label="Kategorie"
+            value={newCategory !== null ? NEW_CATEGORY : categoryId}
+            onChange={(value) => {
+              // Letzter Eintrag „+ Neue Kategorie …“ öffnet das Eingabefeld darunter
+              if (value === NEW_CATEGORY) setNewCategory('')
+              else {
+                setNewCategory(null)
+                form.setValue('category_id', value, { shouldDirty: true })
+              }
+            }}
+            options={[
+              { value: '', label: '– ohne –' },
+              ...(categories.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+              { value: NEW_CATEGORY, label: '+ Neue Kategorie …' },
+            ]}
+          />
           {newCategory !== null && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input
@@ -192,16 +195,12 @@ function ProductForm({ product }: { product: Product | null }) {
             </div>
           )}
         </div>
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Zustand</span>
-          <SelectField {...form.register('condition')}>
-            {Object.entries(CONDITION_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </SelectField>
-        </label>
+        <SelectField
+          label="Zustand"
+          value={condition}
+          onChange={(value) => form.setValue('condition', value as ProductFormValues['condition'], { shouldDirty: true })}
+          options={Object.entries(CONDITION_LABELS).map(([value, label]) => ({ value, label }))}
+        />
       </div>
 
       <fieldset>
@@ -240,13 +239,16 @@ function ProductForm({ product }: { product: Product | null }) {
       {product?.status === 'reserved' ? (
         <Notice>Das Stück ist reserviert. Den Status steuerst du über die Anfrage (bestätigen, abholen, stornieren).</Notice>
       ) : (
-        <label className="block max-w-xs">
-          <span className="mb-1 block text-sm font-medium">Status</span>
-          <SelectField {...form.register('status')}>
-            <option value="available">Verfügbar</option>
-            <option value="given">Vergeben (z. B. außerhalb der Website)</option>
-          </SelectField>
-        </label>
+        <SelectField
+          label="Status"
+          className="max-w-xs"
+          value={status}
+          onChange={(value) => form.setValue('status', value as ProductFormValues['status'], { shouldDirty: true })}
+          options={[
+            { value: 'available', label: 'Verfügbar' },
+            { value: 'given', label: 'Vergeben (z. B. außerhalb der Website)' },
+          ]}
+        />
       )}
 
       {!product && (
